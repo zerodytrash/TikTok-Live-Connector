@@ -35,8 +35,10 @@ export const fetchRoomGiftGalleryFromEulerRoute = createRoute<RoomGiftGalleryFro
             .anchors
             .retrieveWebcastGiftGallery(
                 uniqueId,
+                undefined,
                 xOauthToken,
                 xCookieHeader,
+                undefined,
                 options
             );
 

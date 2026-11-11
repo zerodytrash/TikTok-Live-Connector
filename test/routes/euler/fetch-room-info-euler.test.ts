@@ -14,6 +14,7 @@ describe('fetchRoomInfoFromEulerRoute', () => {
         apiClient.anchors.retrieveRoomInfo.mockResolvedValue(createAxiosResponse(responseBody));
 
         await expect(fetchRoomInfoFromEulerRoute({ webClient, apiClient, uniqueId: TEST_UNIQUE_ID })).resolves.toEqual(responseBody);
-        expect(apiClient.anchors.retrieveRoomInfo).toHaveBeenCalledWith(TEST_UNIQUE_ID, undefined);
+        // (creatorId, creatorIdType, xImageSource, options)
+        expect(apiClient.anchors.retrieveRoomInfo).toHaveBeenCalledWith(TEST_UNIQUE_ID, undefined, undefined, undefined);
     });
 });

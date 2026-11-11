@@ -19,7 +19,7 @@ export const fetchRoomIdFromEulerRoute = createRoute<FetchRoomIdFromEulerRoutePa
 
         const fetchResponse = await apiClient
             .anchors
-            .retrieveRoomId(uniqueId, options);
+            .retrieveRoomId(uniqueId, undefined, options);
 
         return fetchResponse.data;
     }

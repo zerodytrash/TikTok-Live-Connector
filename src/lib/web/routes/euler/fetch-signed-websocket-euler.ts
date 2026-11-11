@@ -19,7 +19,10 @@ export type FetchSignedWebSocketFromEulerRouteParams = WebcastHttpEulerRouteArgs
   // Room ID to fetch for
   roomId: string;
 
-  // Optional country override
+  /**
+   * @deprecated Ignored. The sign server's connect route no longer accepts a country override,
+   * so there is nothing to forward this to. Kept so existing callers still compile.
+   */
   country?: PooledProxyRegion;
 
   // Cursor
@@ -52,7 +55,6 @@ export const fetchSignedWebSocketFromEulerRoute = createRoute<FetchSignedWebSock
       useMobile,
       session,
       authenticateWs,
-      country,
       cursor,
       options
     }
@@ -93,16 +95,12 @@ export const fetchSignedWebSocketFromEulerRoute = createRoute<FetchSignedWebSock
       response = await apiClient.rooms.fetchWebcastURL(
         roomId,
         LIBRARY_IDENTITY,
-        undefined,
         cursor,
         webClient.clientHeaders['User-Agent'],
         true,
-        country,
         useMobile ? WebcastFetchPlatform.Mobile : WebcastFetchPlatform.Web,
         undefined,
         authenticateWs ? xCookieHeader : undefined,
-        undefined,
-        undefined,
         {
           ...options,
 

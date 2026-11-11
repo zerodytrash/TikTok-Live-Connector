@@ -1,6 +1,7 @@
 import type { WebcastHttpClient } from '@/lib/web/lib/http-client';
 import type { CookieSessionBundle, OAuthTokenSessionBundle } from '@/types/client';
 import type EulerStreamApiClient from 'tiktok-live-api-sdk';
+import type TikTokApiSdk from 'tiktok-api-sdk';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { vi } from 'vitest';
 
@@ -61,7 +62,6 @@ export function createMockWebClient(overrides: Record<string, any> = {}) {
 export function createMockEulerClient(
     overrides: {
         configuration?: Record<string, any>,
-        general?: Record<string, any>,
         anchors?: Record<string, any>,
         rooms?: Record<string, any>
     } = {}
@@ -70,10 +70,6 @@ export function createMockEulerClient(
         configuration: {
             basePath: 'https://api.eulerstream.com',
             ...(overrides.configuration || {})
-        },
-        general: {
-            signTikTokUrl: vi.fn(),
-            ...(overrides.general || {})
         },
         anchors: {
             retrieveRoomId: vi.fn(),
@@ -88,6 +84,30 @@ export function createMockEulerClient(
     };
 
     return client as EulerStreamApiClient & typeof client;
+}
+
+/**
+ * Mock of the TikTok API client (`tiktok-api-sdk`). Request signing lives there,
+ * not in the TikTok LIVE SDK that `createMockEulerClient` stands in for.
+ */
+export function createMockTikTokApiClient(
+    overrides: {
+        configuration?: Record<string, any>,
+        signing?: Record<string, any>
+    } = {}
+) {
+    const client = {
+        configuration: {
+            basePath: 'https://api.eulerstream.com',
+            ...(overrides.configuration || {})
+        },
+        signing: {
+            signTikTokUrl: vi.fn(),
+            ...(overrides.signing || {})
+        }
+    };
+
+    return client as unknown as TikTokApiSdk & typeof client;
 }
 
 export function createAxiosResponse<T>(

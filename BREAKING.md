@@ -272,6 +272,19 @@ Still ships, but with significant churn:
 
 ---
 
+## 13. Euler SDKs (`tiktok-live-api-sdk` 0.9 + `tiktok-api-sdk`)
+
+The Euler Stream SDK was split in two. `tiktok-live-api-sdk` (now `0.9.0`) carries only the TikTok LIVE routes; request signing moved to `tiktok-api-sdk` (`0.1.0`). The connector depends on both.
+
+- **Request signing uses `tiktok-api-sdk`.** `RouteConfig.fetchWebcastSignatureFromProvider` (and `fetchWebcastSignatureFromEulerRoute`) now receive `apiClient` as a `tiktok-api-sdk` client and call `apiClient.signing.signTikTokUrl(...)`. It was `apiClient.general.signTikTokUrl(...)` on the single SDK. If you override that route, or call it yourself, pass a `tiktok-api-sdk` client.
+- **`SignTikTokUrlBodyMethodEnum` and `SignTikTokUrlResponse` come from `tiktok-api-sdk`.** They are no longer exported by `tiktok-live-api-sdk`.
+- **`WebcastHttpClient` holds two clients.** `apiClient` is still the TikTok LIVE client. The new `tikTokApiClient` getter returns the `tiktok-api-sdk` client used for signing. When you pass your own `eulerApiInstance`, the signing client is built from that instance's configuration, so it uses the same API key and base path.
+- **`SignConfig` caches both.** `createTikTokApiClient()` sits beside `createEulerClient()`, and `SignConfig.cachedTikTokApiInstance` beside `cachedInstance`.
+- **`country` on `fetchSignedWebSocketFromEulerRoute` is ignored.** The sign server's connect route no longer accepts a country override. The parameter is still accepted, marked deprecated, so existing calls compile.
+- **Three LIVE SDK calls take extra optional arguments** ahead of `options` (`retrieveRoomId`, `retrieveRoomInfo`, `retrieveWebcastGiftGallery`). This only matters if you call the SDK client directly; the connector's own routes are unchanged for callers.
+
+---
+
 ## Quick migration checklist
 
 1. Rewrite `require('tiktok-live-connector')` as `import { TikTokLiveConnection } from 'tiktok-live-connector'`. If you used `WebcastPushConnection`, switch to `import { WebcastPushConnection } from 'tiktok-live-connector/legacy'`.

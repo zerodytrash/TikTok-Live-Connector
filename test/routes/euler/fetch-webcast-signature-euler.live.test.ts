@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { SignTikTokUrlBodyMethodEnum } from 'tiktok-live-api-sdk';
+import { SignTikTokUrlBodyMethodEnum } from 'tiktok-api-sdk';
 import { fetchWebcastSignatureFromEulerRoute } from '@/lib/web/routes/euler/fetch-webcast-signature-euler';
-import { createLiveEulerClient, createMockWebClient, hasEulerApiKey } from '../../lib';
+import { createLiveTikTokApiClient, createMockWebClient, hasEulerApiKey } from '../../lib';
 
 const describeIfEulerConfigured = hasEulerApiKey() ? describe : describe.skip;
 
 describeIfEulerConfigured('fetchWebcastSignatureFromEulerRoute (live)', () => {
     it('signs a webcast url when a real euler api key is available', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createLiveEulerClient();
+        const apiClient = createLiveTikTokApiClient();
 
         const response = await fetchWebcastSignatureFromEulerRoute({
             webClient,

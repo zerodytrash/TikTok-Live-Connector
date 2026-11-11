@@ -1,4 +1,5 @@
 import EulerStreamApiClient, { ClientConfiguration } from 'tiktok-live-api-sdk';
+import TikTokApiSdk from 'tiktok-api-sdk';
 import { VERSION } from '@/version';
 
 /**
@@ -13,9 +14,15 @@ const ELECTRON_VERSION = process.versions?.electron;
 const ELECTRON_TOKEN = ELECTRON_VERSION ? ` electron/${ELECTRON_VERSION}` : '';
 
 /**
- * Allow caching of the API client
+ * Allow caching of the API clients.
+ *
+ * Two SDKs share this configuration: `tiktok-live-api-sdk` serves the TikTok LIVE routes, and
+ * `tiktok-api-sdk` serves request signing, which is not part of the LIVE package.
  */
-export type SignConfig = Partial<ClientConfiguration> & { cachedInstance?: EulerStreamApiClient };
+export type SignConfig = Partial<ClientConfiguration> & {
+    cachedInstance?: EulerStreamApiClient,
+    cachedTikTokApiInstance?: TikTokApiSdk
+};
 
 export const SignConfig: SignConfig = {
     basePath: process.env.SIGN_API_URL || 'https://api.eulerstream.com',
@@ -24,7 +31,8 @@ export const SignConfig: SignConfig = {
         headers: { 'User-Agent': `tiktok-live-connector/${VERSION} ${process.platform}${ELECTRON_TOKEN}` },
         validateStatus: () => true
     },
-    cachedInstance: undefined
+    cachedInstance: undefined,
+    cachedTikTokApiInstance: undefined
 };
 
 /**
@@ -34,7 +42,7 @@ export const SignConfig: SignConfig = {
  *
  */
 export function createEulerClient(): EulerStreamApiClient {
-    const { cachedInstance, ...clientConfig } = { ...SignConfig };
+    const { cachedInstance, cachedTikTokApiInstance, ...clientConfig } = { ...SignConfig };
 
     if (cachedInstance) {
         return cachedInstance;
@@ -42,5 +50,23 @@ export function createEulerClient(): EulerStreamApiClient {
 
     SignConfig.cachedInstance = new EulerStreamApiClient(clientConfig);
     return SignConfig.cachedInstance;
+
+}
+
+/**
+ * Creates (or retrieves from cache) an instance of the TikTok API client (`tiktok-api-sdk`) configured with SignConfig.
+ *
+ * Used for request signing. A global singleton for the same reasons as `createEulerClient`.
+ *
+ */
+export function createTikTokApiClient(): TikTokApiSdk {
+    const { cachedInstance, cachedTikTokApiInstance, ...clientConfig } = { ...SignConfig };
+
+    if (cachedTikTokApiInstance) {
+        return cachedTikTokApiInstance;
+    }
+
+    SignConfig.cachedTikTokApiInstance = new TikTokApiSdk(clientConfig);
+    return SignConfig.cachedTikTokApiInstance;
 
 }

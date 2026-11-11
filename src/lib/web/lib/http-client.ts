@@ -5,11 +5,9 @@ import { OAuthTokenSessionBundle, WebcastHttpClientRequestParams, WebcastMessage
 import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
 import { RouteConfig } from '@/lib/web/config';
 import { isIP } from 'node:net';
-import EulerStreamApiClient, {
-    SignTikTokUrlBodyMethodEnum,
-    SignTikTokUrlResponse
-} from 'tiktok-live-api-sdk';
-import { createEulerClient } from '@/lib/web/routes/euler/config';
+import EulerStreamApiClient from 'tiktok-live-api-sdk';
+import TikTokApiSdk, { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
+import { createEulerClient, createTikTokApiClient } from '@/lib/web/routes/euler/config';
 import { WebcastGotHttpConfig } from '@/types/web';
 
 
@@ -21,6 +19,7 @@ export class WebcastHttpClient {
     // HTTP Client Instance, protected to hint that you should be careful when accessing this
     protected readonly _gotInstance: Got;
     protected readonly _eulerApiInstance: EulerStreamApiClient;
+    protected readonly _tikTokApiInstance: TikTokApiSdk;
     protected readonly _webcastWebConfig: WebcastWebConfigDefaults;
 
     // Publicly accessible options
@@ -54,6 +53,13 @@ export class WebcastHttpClient {
         this.clientHeaders = cleanWebcastConfig.DEFAULT_HTTP_CLIENT_HEADERS;
         this.cookieJar = new WebcastCookieJar(webcastWebConfig);
         this._eulerApiInstance = eulerApiInstance ?? createEulerClient();
+
+        // Request signing lives in tiktok-api-sdk; the TikTok LIVE routes come from tiktok-live-api-sdk.
+        // An explicitly provided LIVE client carries its own configuration (API key, base path), so the
+        // TikTok API client is built from that same configuration instead of the global SignConfig.
+        this._tikTokApiInstance = eulerApiInstance
+            ? new TikTokApiSdk(eulerApiInstance.configuration)
+            : createTikTokApiClient();
         this._webcastWebConfig = cleanWebcastConfig;
 
         // Got instance: transport only. NO headers, NO searchParams in the defaults; those live on `this`.
@@ -81,6 +87,13 @@ export class WebcastHttpClient {
      */
     public get apiClient(): EulerStreamApiClient {
         return this._eulerApiInstance;
+    }
+
+    /**
+     * Get an instance of the underlying TikTok API Client (`tiktok-api-sdk`), used for request signing
+     */
+    public get tikTokApiClient(): TikTokApiSdk {
+        return this._tikTokApiInstance;
     }
 
     /**
@@ -139,7 +152,7 @@ export class WebcastHttpClient {
                     method: method.toString().toUpperCase() as SignTikTokUrlBodyMethodEnum,
                     userAgent: mergedHeaders['User-Agent'] as string,
                     webClient: this,
-                    apiClient: this._eulerApiInstance
+                    apiClient: this._tikTokApiInstance
                 }
             );
 

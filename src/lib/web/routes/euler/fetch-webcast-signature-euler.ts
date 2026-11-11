@@ -1,8 +1,8 @@
 import { URL } from 'url';
-import { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-live-api-sdk';
+import { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
 import { InvalidRequestError, PremiumFeatureError, SignatureMissingTokensError } from '@/types';
 import { createRoute } from '@/lib/web/lib/route-wrapper';
-import { WebcastHttpEulerRouteArgs } from '@/types/route';
+import { WebcastHttpTikTokApiRouteArgs } from '@/types/route';
 import { EulerFetchRoute } from '@/lib/web/routes/routes';
 import { LIBRARY_IDENTITY } from '@/lib/web/routes/euler/config';
 
@@ -15,7 +15,7 @@ export type WebcastSignerParams = {
 
 export type WebcastSignerResponse = SignTikTokUrlResponse;
 
-export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpEulerRouteArgs<WebcastSignerParams>;
+export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpTikTokApiRouteArgs<WebcastSignerParams>;
 
 /**
  * Signs an arbitrary TikTok webcast URL through the Euler Stream sign server, returning the
@@ -25,7 +25,7 @@ export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpEulerRouteArg
  * If `webClient.cookieJar` already holds a `sessionid` and `tt-target-idc` pair, both are forwarded
  * to the sign server so the resulting signature is bound to that session.
  *
- * @param apiClient The Euler Stream API client used to issue the sign request.
+ * @param apiClient The TikTok API client (`tiktok-api-sdk`) used to issue the sign request.
  * @param webClient The HTTP client whose cookie jar provides any optional session bundle.
  * @param url The original TikTok URL (string or `URL`) to sign.
  * @param method HTTP method the signed URL will be used with.
@@ -64,7 +64,7 @@ export const fetchWebcastSignatureFromEulerRoute = createRoute<FetchWebcastSigna
         }
 
         // Sign the URL
-        const response = await apiClient.general.signTikTokUrl(
+        const response = await apiClient.signing.signTikTokUrl(
             {
                 url: cleanUrl,
                 method: method,
