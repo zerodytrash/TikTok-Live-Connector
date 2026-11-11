@@ -1,5 +1,5 @@
 import { WebcastHttpClient } from '@/lib/web/lib/http-client';
-import EulerStreamApiClient from 'tiktok-live-api-sdk';
+import TikTokLiveApiSdk from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
 
 /**
@@ -23,7 +23,7 @@ export type WebcastHttpRouteArgs<T = {}> = {
  */
 export type TikTokApiClients = {
     tiktok: TikTokApiSdk,
-    tiktokLive: EulerStreamApiClient
+    tiktokLive: TikTokLiveApiSdk
 };
 
 /**

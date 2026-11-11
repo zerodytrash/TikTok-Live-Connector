@@ -1,4 +1,4 @@
-import EulerStreamApiClient from 'tiktok-live-api-sdk';
+import TikTokLiveApiSdk from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
 import { VERSION } from '@/version';
 
@@ -17,8 +17,8 @@ export function getRequiredSignApiKey(): string {
     return value;
 }
 
-export function createLiveEulerClient(): EulerStreamApiClient {
-    return new EulerStreamApiClient({
+export function createLiveEulerClient(): TikTokLiveApiSdk {
+    return new TikTokLiveApiSdk({
         apiKey: getRequiredSignApiKey(),
         basePath: process.env.SIGN_API_URL || 'https://api.eulerstream.com',
         baseOptions: {

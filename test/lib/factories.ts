@@ -1,6 +1,6 @@
 import type { WebcastHttpClient } from '@/lib/web/lib/http-client';
 import type { CookieSessionBundle, OAuthTokenSessionBundle } from '@/types/client';
-import type EulerStreamApiClient from 'tiktok-live-api-sdk';
+import type TikTokLiveApiSdk from 'tiktok-live-api-sdk';
 import type TikTokApiSdk from 'tiktok-api-sdk';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { vi } from 'vitest';
@@ -83,7 +83,7 @@ export function createMockEulerClient(
         }
     };
 
-    return client as EulerStreamApiClient & typeof client;
+    return client as TikTokLiveApiSdk & typeof client;
 }
 
 /**

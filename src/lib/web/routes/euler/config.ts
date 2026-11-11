@@ -1,4 +1,4 @@
-import EulerStreamApiClient, { ClientConfiguration } from 'tiktok-live-api-sdk';
+import TikTokLiveApiSdk, { ClientConfiguration } from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
 import type { TikTokApiClients } from '@/types/route';
 import { VERSION } from '@/version';
@@ -48,7 +48,7 @@ export function createEulerClients(): TikTokApiClients {
 
     SignConfig.cachedInstances = {
         tiktok: new TikTokApiSdk(clientConfig),
-        tiktokLive: new EulerStreamApiClient(clientConfig)
+        tiktokLive: new TikTokLiveApiSdk(clientConfig)
     };
 
     return SignConfig.cachedInstances;
@@ -75,7 +75,7 @@ export function resolveEulerClients(provided: Partial<TikTokApiClients> = {}): T
     }
 
     if (tiktok) {
-        return { tiktok, tiktokLive: new EulerStreamApiClient(tiktok.configuration) };
+        return { tiktok, tiktokLive: new TikTokLiveApiSdk(tiktok.configuration) };
     }
 
     return createEulerClients();

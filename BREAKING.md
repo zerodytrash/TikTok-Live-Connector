@@ -141,7 +141,7 @@ Notes:
 
 ### `TikTokWebClient` (removed)
 
-The `TikTokWebClient` wrapper class (which exposed `fetchRoomInfo` / `fetchRoomIdFromEuler` / `sendRoomChatFromEuler` / etc. as instance fields) is **deleted**. Use the route functions or the `RouteConfig` registry instead (§6), passing a `webClient: WebcastHttpClient` and (for Euler routes) `apiClient: EulerStreamApiClient`.
+The `TikTokWebClient` wrapper class (which exposed `fetchRoomInfo` / `fetchRoomIdFromEuler` / `sendRoomChatFromEuler` / etc. as instance fields) is **deleted**. Use the route functions or the `RouteConfig` registry instead (§6), passing a `webClient: WebcastHttpClient` and (for Euler routes) `apiClients: TikTokApiClients` (§13).
 
 ## 6. Routes
 
