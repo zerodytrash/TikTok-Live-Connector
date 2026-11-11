@@ -13,7 +13,6 @@ Construct a client with `new TikTokLiveConnection(uniqueId, options)`. The optio
 | --- | --- | --- |
 | `signApiKey` | `undefined` | Writes a supplied nonempty key to the global `SignConfig.apiKey` before the HTTP client is created. An already cached provider instance is not rebuilt. |
 | `apiClients` | `undefined` | Uses your prebuilt provider SDK clients, `{ tiktok, tiktokLive }`, instead of `createEulerClients()`. Either may be omitted; the missing one is built from the other's configuration. Their configuration controls provider requests. |
-| `eulerApiInstance` | `undefined` | Deprecated. Same as `apiClients: { tiktokLive }`. |
 | `session` | `undefined` | Bundle containing a cookie session, an OAuth token, or both. Cookies seed the HTTP cookie jar; OAuth is stored on the HTTP client. |
 | `authenticateWs` | Unset | Forwards cookies to the signing provider for web or mobile mode and includes them in the socket headers. Requires a cookie session and provider host allowlisting; see [authentication](/configuration/authentication/). |
 | `useMobile` | Unset | Selects mobile signing. Requires `authenticateWs: true` and a cookie session; it does not enable authentication automatically. |

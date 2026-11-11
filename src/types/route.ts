@@ -21,7 +21,7 @@ export type WebcastHttpRouteArgs<T = {}> = {
  * - `tiktok`: the general TikTok API (`tiktok-api-sdk`). Request signing lives here.
  * - `tiktokLive`: the TikTok LIVE API (`tiktok-live-api-sdk`). Rooms, creators, gifts and chat live here.
  */
-export type EulerApiClients = {
+export type TikTokApiClients = {
     tiktok: TikTokApiSdk,
     tiktokLive: EulerStreamApiClient
 };
@@ -30,7 +30,7 @@ export type EulerApiClients = {
  * Makes calls to Euler Stream's API
  */
 export type WebcastHttpEulerRouteArgs<T = {}> = WebcastHttpRouteArgs & {
-    apiClients: EulerApiClients,
+    apiClients: TikTokApiClients,
     options?: EulerRouteRequestOptions
 } & T
 

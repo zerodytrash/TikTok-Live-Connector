@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-The connector obtains signed WebSocket connection details through `RouteConfig.fetchSignedWebSocketFromProvider`. The default handler calls Euler Stream through `tiktok-live-api-sdk`. HTTP requests that require signing use `fetchWebcastSignatureFromProvider`.
+The connector obtains signed WebSocket connection details through `RouteConfig.fetchSignedWebSocketFromProvider`. The default handler calls Euler Stream through `tiktok-live-api-sdk`. HTTP requests that require signing use `fetchWebcastSignatureFromProvider`, which signs through `tiktok-api-sdk`.
 
 ## API key
 
@@ -21,7 +21,7 @@ const connection = new TikTokLiveConnection('creator_username', {
 
 ## Global configuration and caching
 
-`SignConfig` contains the SDK configuration: `basePath`, `apiKey`, `baseOptions`, and an optional `cachedInstance`. `createEulerClient()` constructs the first SDK client and caches it. Later calls return that instance.
+`SignConfig` contains the SDK configuration: `basePath`, `apiKey`, `baseOptions`, and an optional `cachedInstances`. `createEulerClients()` constructs both SDK clients, `{ tiktok, tiktokLive }`, on first use and caches the pair. Later calls return that pair.
 
 Set global options before constructing any connection. Changing `SignConfig` afterward does not rebuild the cached SDK instance or update existing connections.
 

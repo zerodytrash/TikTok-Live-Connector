@@ -24,7 +24,7 @@ In this checkout, `getBaseUrl()` prefixes non-loopback hosts with `http://` and 
 
 `webClientOptions` accepts options for the Got HTTP client. `headers` and `searchParams` are extracted and merged into the live client state. The cookie jar is managed by the connector. `wsClientOptions` uses the separate `ws` options shape.
 
-Configure a Got `agent` object for HTTP/HTTPS proxying and a suitable `agent` for `ws` when proxying socket traffic. An HTTP proxy setting does not automatically configure the WebSocket or the provider SDK. Configure your explicit `eulerApiInstance` separately if provider traffic also needs a proxy.
+Configure a Got `agent` object for HTTP/HTTPS proxying and a suitable `agent` for `ws` when proxying socket traffic. An HTTP proxy setting does not automatically configure the WebSocket or the provider SDK. Configure your explicit `apiClients` separately if provider traffic also needs a proxy.
 
 Use the documentation for your chosen proxy agent to construct it; proxy libraries differ in HTTP, HTTPS, and SOCKS support. Test the three network paths separately: TikTok HTTP, provider requests, and TikTok WebSocket.
 

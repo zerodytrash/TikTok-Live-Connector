@@ -5,10 +5,9 @@ import { OAuthTokenSessionBundle, WebcastHttpClientRequestParams, WebcastMessage
 import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
 import { RouteConfig } from '@/lib/web/config';
 import { isIP } from 'node:net';
-import EulerStreamApiClient from 'tiktok-live-api-sdk';
 import { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
 import { resolveEulerClients } from '@/lib/web/routes/euler/config';
-import type { EulerApiClients } from '@/types/route';
+import type { TikTokApiClients } from '@/types/route';
 import { WebcastGotHttpConfig } from '@/types/web';
 
 
@@ -19,7 +18,7 @@ export class WebcastHttpClient {
 
     // HTTP Client Instance, protected to hint that you should be careful when accessing this
     protected readonly _gotInstance: Got;
-    protected readonly _apiClients: EulerApiClients;
+    protected readonly _apiClients: TikTokApiClients;
     protected readonly _webcastWebConfig: WebcastWebConfigDefaults;
 
     // Publicly accessible options
@@ -37,7 +36,7 @@ export class WebcastHttpClient {
      */
     constructor(
         webcastWebConfig: WebcastWebConfigDefaults,
-        apiClients?: Partial<EulerApiClients>,
+        apiClients?: Partial<TikTokApiClients>,
         gotHttpConfig?: WebcastGotHttpConfig
     ) {
 
@@ -82,15 +81,8 @@ export class WebcastHttpClient {
     /**
      * Get the underlying API clients: `tiktok` (tiktok-api-sdk) and `tiktokLive` (tiktok-live-api-sdk)
      */
-    public get apiClients(): EulerApiClients {
+    public get apiClients(): TikTokApiClients {
         return this._apiClients;
-    }
-
-    /**
-     * @deprecated Use `apiClients.tiktokLive`.
-     */
-    public get apiClient(): EulerStreamApiClient {
-        return this._apiClients.tiktokLive;
     }
 
     /**

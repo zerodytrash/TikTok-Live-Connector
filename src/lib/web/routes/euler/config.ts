@@ -1,6 +1,6 @@
 import EulerStreamApiClient, { ClientConfiguration } from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
-import type { EulerApiClients } from '@/types/route';
+import type { TikTokApiClients } from '@/types/route';
 import { VERSION } from '@/version';
 
 /**
@@ -19,9 +19,9 @@ const ELECTRON_TOKEN = ELECTRON_VERSION ? ` electron/${ELECTRON_VERSION}` : '';
  *
  * Two SDKs share this configuration: `tiktok-live-api-sdk` serves the TikTok LIVE routes, and
  * `tiktok-api-sdk` serves request signing, which is not part of the LIVE package. They are created,
- * cached and passed around together as an `EulerApiClients` bundle.
+ * cached and passed around together as an `TikTokApiClients` bundle.
  */
-export type SignConfig = Partial<ClientConfiguration> & { cachedInstances?: EulerApiClients };
+export type SignConfig = Partial<ClientConfiguration> & { cachedInstances?: TikTokApiClients };
 
 export const SignConfig: SignConfig = {
     basePath: process.env.SIGN_API_URL || 'https://api.eulerstream.com',
@@ -39,7 +39,7 @@ export const SignConfig: SignConfig = {
  * Should be a global singleton to avoid unnecessary re-instantiations and to allow for dynamic config changes (e.g. API key rotation).
  *
  */
-export function createEulerClients(): EulerApiClients {
+export function createEulerClients(): TikTokApiClients {
     const { cachedInstances, ...clientConfig } = { ...SignConfig };
 
     if (cachedInstances) {
@@ -63,7 +63,7 @@ export function createEulerClients(): EulerApiClients {
  *   same API key and base path.
  * - Both provided: used as they are.
  */
-export function resolveEulerClients(provided: Partial<EulerApiClients> = {}): EulerApiClients {
+export function resolveEulerClients(provided: Partial<TikTokApiClients> = {}): TikTokApiClients {
     const { tiktok, tiktokLive } = provided;
 
     if (tiktok && tiktokLive) {
@@ -79,11 +79,4 @@ export function resolveEulerClients(provided: Partial<EulerApiClients> = {}): Eu
     }
 
     return createEulerClients();
-}
-
-/**
- * @deprecated Use `createEulerClients().tiktokLive`. The Euler Stream SDK is now two clients; see `EulerApiClients`.
- */
-export function createEulerClient(): EulerStreamApiClient {
-    return createEulerClients().tiktokLive;
 }

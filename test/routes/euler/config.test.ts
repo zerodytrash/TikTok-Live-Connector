@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import TikTokLiveApiSdk from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
 import {
-    createEulerClient,
     createEulerClients,
     resolveEulerClients,
     SignConfig
 } from '@/lib/web/routes/euler/config';
+import type { TikTokApiClients } from '@/index';
 
 describe('Euler API clients', () => {
     afterEach(() => {
@@ -14,7 +14,9 @@ describe('Euler API clients', () => {
     });
 
     it('creates both clients from SignConfig and caches the pair', () => {
-        const clients = createEulerClients();
+        // Annotated with the type from the package entry: `typecheck:test` fails if
+        // TikTokApiClients stops being exported there.
+        const clients: TikTokApiClients = createEulerClients();
 
         expect(clients.tiktok).toBeInstanceOf(TikTokApiSdk);
         expect(clients.tiktokLive).toBeInstanceOf(TikTokLiveApiSdk);
@@ -58,9 +60,5 @@ describe('Euler API clients', () => {
 
         expect(clients.tiktok).toBe(tiktok);
         expect(clients.tiktokLive).toBe(tiktokLive);
-    });
-
-    it('keeps createEulerClient as an alias for the LIVE client', () => {
-        expect(createEulerClient()).toBe(createEulerClients().tiktokLive);
     });
 });

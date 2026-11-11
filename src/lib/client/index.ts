@@ -27,8 +27,8 @@ import {
   WebcastTypedClient
 } from '@/types/events';
 import { ControlAction, EnvelopeBusinessType, ProtoMessageFetchResult } from 'tiktok-live-proto/v3';
-import EulerStreamApiClient, { WebcastRoomChatRouteResponse } from 'tiktok-live-api-sdk';
-import type { EulerApiClients } from '@/types/route';
+import { WebcastRoomChatRouteResponse } from 'tiktok-live-api-sdk';
+import type { TikTokApiClients } from '@/types/route';
 import { WebcastHttpClient } from '@/lib/web/lib/http-client';
 import { EulerFetchRoute, RoomInfoResponse } from '@/lib/web/routes';
 import { HandleError } from '@/lib/client/utilities';
@@ -60,9 +60,8 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    *
    * @param uniqueId TikTok username (with or without leading `@`, or a full `https://www.tiktok.com/@user/live` URL).
    * @param options Optional connection options.
-   * @param options.signApiKey Optional Euler Stream API key. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild an already cached provider client; an explicit `eulerApiInstance` uses its own configuration.
+   * @param options.signApiKey Optional Euler Stream API key. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild an already cached provider client; an explicit `apiClients` uses its own configuration.
    * @param options.apiClients Optional pre-built Euler Stream API clients (`tiktok`, `tiktokLive`). Take precedence over `signApiKey`.
-   * @param options.eulerApiInstance Deprecated. Use `options.apiClients.tiktokLive`.
    * @param options.session Authenticated session bundle. `session.cookie` seeds the cookie jar; `session.oAuthToken` is stored for provider routes that support it. Authenticated WebSocket types require cookies.
    * @param options.authenticateWs Forward session cookies to the signing provider and include them in the final WebSocket headers. Requires a cookie session and provider host allowlisting. OAuth is not forwarded by the default signing route.
    * @param options.useMobile Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`. Defaults to false.
@@ -113,7 +112,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // Instantiate the Web Client
     this._webClient = new WebcastHttpClient(
       webcastWebConfig,
-      options.apiClients ?? (options.eulerApiInstance ? { tiktokLive: options.eulerApiInstance } : undefined),
+      options.apiClients,
       options.webClientOptions
     );
 
@@ -144,15 +143,8 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   /**
    * Get an instance of the underlying API Client
    */
-  public get apiClients(): EulerApiClients {
+  public get apiClients(): TikTokApiClients {
     return this._webClient.apiClients;
-  }
-
-  /**
-   * @deprecated Use `apiClients.tiktokLive`.
-   */
-  public get apiClient(): EulerStreamApiClient {
-    return this._webClient.apiClient;
   }
 
   /**

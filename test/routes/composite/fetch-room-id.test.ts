@@ -23,8 +23,8 @@ describe('fetchRoomIdComposite', () => {
 
     it('returns the room id from the html route first', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         fetchRoomInfoFromHtmlRoute.mockResolvedValue({
             user: {
                 roomId: TEST_ROOM_ID
@@ -38,8 +38,8 @@ describe('fetchRoomIdComposite', () => {
 
     it('falls back to the api route when html fails', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         fetchRoomInfoFromHtmlRoute.mockRejectedValue(new Error('html blocked'));
         fetchRoomInfoFromApiLiveRoute.mockResolvedValue({
             data: {
@@ -55,8 +55,8 @@ describe('fetchRoomIdComposite', () => {
 
     it('falls back to euler when earlier sources are skipped', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         RoomIdRouteConfig.skipFetchRoomInfoFromHtmlRoute = true;
         RoomIdRouteConfig.skipFetchRoomInfoFromApiLiveRoute = true;
         fetchRoomIdFromEulerRoute.mockResolvedValue({
@@ -71,8 +71,8 @@ describe('fetchRoomIdComposite', () => {
 
     it('aggregates failures when all sources fail', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         fetchRoomInfoFromHtmlRoute.mockRejectedValue(new Error('html blocked'));
         fetchRoomInfoFromApiLiveRoute.mockRejectedValue(new Error('api blocked'));
         fetchRoomIdFromEulerRoute.mockRejectedValue(new Error('euler blocked'));
@@ -82,8 +82,8 @@ describe('fetchRoomIdComposite', () => {
 
     it('includes every source failure in the composite error message', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         fetchRoomInfoFromHtmlRoute.mockRejectedValue(new Error('html blocked'));
         fetchRoomInfoFromApiLiveRoute.mockRejectedValue(new Error('api blocked'));
         fetchRoomIdFromEulerRoute.mockRejectedValue(new Error('euler blocked'));
@@ -98,8 +98,8 @@ describe('fetchRoomIdComposite', () => {
 
     it.each([401, 402, 403])('explains how to disable the euler fallback on a %i response', async (code) => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         fetchRoomInfoFromHtmlRoute.mockRejectedValue(new Error('html blocked'));
         fetchRoomInfoFromApiLiveRoute.mockRejectedValue(new Error('api blocked'));
         fetchRoomIdFromEulerRoute.mockResolvedValue({

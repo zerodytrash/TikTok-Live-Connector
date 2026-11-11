@@ -13,10 +13,10 @@ import {
 describe('fetchWebcastSignatureFromEulerRoute', () => {
     it('signs the url after removing stale signature params', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockTikTokApiClient();
-        const apiClients = createMockApiClients({ tiktok: apiClient });
+        const tiktok = createMockTikTokApiClient();
+        const apiClients = createMockApiClients({ tiktok });
         webClient.cookieJar.getSessionBundle.mockResolvedValue(createCookieSessionBundle());
-        apiClient.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse({
+        tiktok.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse({
             response: {
                 signedUrl: 'https://signed.example.com',
                 tokens: {
@@ -37,7 +37,7 @@ describe('fetchWebcastSignatureFromEulerRoute', () => {
             }
         });
 
-        const [payload, libraryIdentity] = apiClient.signing.signTikTokUrl.mock.calls[0];
+        const [payload, libraryIdentity] = tiktok.signing.signTikTokUrl.mock.calls[0];
         expect(payload.url).toContain('aid=1988');
         expect(payload.url).toContain('room_id=12345');
         expect(payload.url).not.toContain('X-Bogus');
@@ -50,8 +50,8 @@ describe('fetchWebcastSignatureFromEulerRoute', () => {
 
     it('rejects when a session id is present without ttTargetIdc', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockTikTokApiClient();
-        const apiClients = createMockApiClients({ tiktok: apiClient });
+        const tiktok = createMockTikTokApiClient();
+        const apiClients = createMockApiClients({ tiktok });
         webClient.cookieJar.getSessionBundle.mockResolvedValue(createCookieSessionBundle({ ttTargetIdc: '' }));
 
         await expect(fetchWebcastSignatureFromEulerRoute({
@@ -65,9 +65,9 @@ describe('fetchWebcastSignatureFromEulerRoute', () => {
 
     it('translates a 403 response into a premium feature error', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockTikTokApiClient();
-        const apiClients = createMockApiClients({ tiktok: apiClient });
-        apiClient.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse(
+        const tiktok = createMockTikTokApiClient();
+        const apiClients = createMockApiClients({ tiktok });
+        tiktok.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse(
             {
                 message: 'forbidden',
                 response: {
@@ -92,9 +92,9 @@ describe('fetchWebcastSignatureFromEulerRoute', () => {
 
     it('rejects when the signer omits tokens', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockTikTokApiClient();
-        const apiClients = createMockApiClients({ tiktok: apiClient });
-        apiClient.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse({
+        const tiktok = createMockTikTokApiClient();
+        const apiClients = createMockApiClients({ tiktok });
+        tiktok.signing.signTikTokUrl.mockResolvedValue(createAxiosResponse({
             message: 'missing tokens',
             response: {
                 tokens: {}

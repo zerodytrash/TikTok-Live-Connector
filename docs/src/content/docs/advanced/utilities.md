@@ -33,7 +33,8 @@ Some types are mapped types over the schema. A type alias documents compile-time
 | `userAgentToDevicePreset()` | Derives the basic browser/device fields from a User-Agent string. |
 | `generateDeviceId()` | Builds a random 19-digit decimal string. It is not guaranteed unique or cryptographically secure. |
 | `generateUniqId()` | Builds a random decimal room-entry identifier. It is separate from creator usernames and user IDs. |
-| `createEulerClient()` | Returns the cached provider SDK instance, creating it from `SignConfig` on first use. |
+| `createEulerClients()` | Returns the cached pair of provider SDK clients, `{ tiktok, tiktokLive }`, creating it from `SignConfig` on first use. |
+| `resolveEulerClients()` | Completes a partial `{ tiktok, tiktokLive }` bundle: a missing client is built from the other's configuration, and with neither it returns the cached pair. |
 | `createRoute()` | Wraps an async route handler and injects a route ID. |
 | `createWebSocketProvider()` | Builds a socket factory from protocol defaults and transport options. |
 | `deserializeMessage()`, `deserializeWebSocketMessage()` | Decode nested message payloads or complete push containers. |

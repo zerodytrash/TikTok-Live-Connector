@@ -86,7 +86,7 @@ Notes:
 - `clientPresets?: GetWebConfigParams` — supply fixed `device`/`screen`/`location` presets. If omitted, random presets are picked per connection (was hard-coded inside the old `Config` module).
 - `webConfigOverrides?: Partial<WebcastWebConfigDefaults>` — patch the static web defaults (host, default headers/params, cookie names, IDC name).
 - `wsConfigOverrides?: Partial<WebcastWebSocketConfigDefaults>` — patch the static ws defaults (host, params, headers, ping interval, version-code suffix).
-- `eulerApiInstance?: EulerStreamApiClient` — inject a pre-built Euler SDK client; if omitted, one is created from `signApiKey` (or `SIGN_API_KEY` env).
+- `apiClients?: Partial<TikTokApiClients>` — inject pre-built Euler SDK clients (`{ tiktok, tiktokLive }`, see §13); if omitted, they are created from `signApiKey` (or `SIGN_API_KEY` env).
 
 ### Connection state shape
 
@@ -94,7 +94,7 @@ Notes:
 
 ### Connection accessors / internals
 
-- `apiClient` getter (returns the underlying `EulerStreamApiClient`) is new; `webClient.webSigner` is gone.
+- `apiClients` getter (returns the underlying `TikTokApiClients` bundle, see §13) is new; `webClient.webSigner` is gone.
 - `webClient` getter still returns a `WebcastHttpClient`, but it is the rewritten got-based one, not the axios wrapper (see §5).
 - `wsClient` getter now returns `WebcastWebSocketClient | null` (renamed from `TikTokWsClient`).
 - The `state.isConnecting` property is observable while a `connect()` call is in flight.
@@ -106,7 +106,7 @@ Notes:
 
 - Constructor signature changed:
   - Was `new WebcastHttpClient(config: WebcastHttpClientConfig, webSigner?: EulerSigner)`.
-  - Now `new WebcastHttpClient(webcastWebConfig: WebcastWebConfigDefaults, eulerApiInstance?: EulerStreamApiClient, gotHttpConfig?: WebcastGotHttpConfig)`.
+  - Now `new WebcastHttpClient(webcastWebConfig: WebcastWebConfigDefaults, apiClients?: Partial<TikTokApiClients>, gotHttpConfig?: WebcastGotHttpConfig)`.
 - The `WebcastHttpClientConfig` type is removed. Its `customHeaders`/`axiosOptions`/`clientParams`/`signApiKey`/`oauthToken` fields no longer exist.
 - `axiosInstance` field is removed; `_gotInstance` is the new transport (and is `protected`).
 - `webSigner` field is removed. URL signing flows through `RouteConfig.fetchWebcastSignatureFromProvider`.
@@ -274,21 +274,31 @@ Still ships, but with significant churn:
 
 ## 13. Euler SDKs (`apiClients` bundle: `tiktok-live-api-sdk` 0.9 + `tiktok-api-sdk`)
 
-The Euler Stream SDK was split in two. `tiktok-live-api-sdk` (now `0.9.0`) carries only the TikTok LIVE routes; request signing moved to `tiktok-api-sdk` (`0.1.0`). The connector depends on both and passes them around together:
+The Euler Stream SDK was split in two. `tiktok-live-api-sdk` (now `0.9.0`) carries only the TikTok LIVE routes; request signing moved to `tiktok-api-sdk` (`0.1.0`). The connector depends on both and passes them around together as one exported type:
 
 ```ts
-type EulerApiClients = {
+import type { TikTokApiClients } from 'tiktok-live-connector';
+
+type TikTokApiClients = {
     tiktok: TikTokApiSdk,          // tiktok-api-sdk: request signing and the general TikTok API
     tiktokLive: TikTokLiveApiSdk   // tiktok-live-api-sdk: TikTok LIVE routes
 };
 ```
 
-- **Routes take `apiClients`, not `apiClient`.** Every Euler and composite route (`fetch...FromEulerRoute`, `RouteConfig.*`) now receives `{ webClient, apiClients, ... }`. Each route picks the client it needs. If you call or override a route, pass the bundle: `connection.apiClients` or `webClient.apiClients`.
-- **Request signing uses `apiClients.tiktok`.** `fetchWebcastSignatureFromEulerRoute` calls `apiClients.tiktok.signing.signTikTokUrl(...)`. It was `apiClient.general.signTikTokUrl(...)` on the single SDK. `SignTikTokUrlBodyMethodEnum` and `SignTikTokUrlResponse` now come from `tiktok-api-sdk`.
-- **`connection.apiClients` and `webClient.apiClients` are new.** The `apiClient` getters remain, deprecated, and return `apiClients.tiktokLive`.
-- **New `apiClients` connection option.** Pass `{ tiktok, tiktokLive }`, or just one of them: the missing client is built from the other's configuration, so both use the same API key and base path. `eulerApiInstance` remains, deprecated, and means `apiClients: { tiktokLive }`.
-- **`new WebcastHttpClient(webcastWebConfig, apiClients?, gotHttpConfig?)`.** The second argument is now the (partial) bundle. It was a single `EulerStreamApiClient`.
-- **`SignConfig.cachedInstances` replaces `SignConfig.cachedInstance`.** It holds the bundle. `createEulerClients()` returns the cached pair, `resolveEulerClients(partial)` completes a partial bundle, and `createEulerClient()` remains, deprecated, returning the LIVE client.
+Everything that was named after a single client is now named after the bundle:
+
+| Was | Now |
+|---|---|
+| `apiClient` in route arguments | `apiClients` |
+| `connection.apiClient`, `webClient.apiClient` | `connection.apiClients`, `webClient.apiClients` |
+| `eulerApiInstance` connection option | `apiClients` (`Partial<TikTokApiClients>`) |
+| `new WebcastHttpClient(config, eulerApiInstance?, got?)` | `new WebcastHttpClient(config, apiClients?, got?)` |
+| `createEulerClient()` | `createEulerClients()` |
+| `SignConfig.cachedInstance` | `SignConfig.cachedInstances` |
+
+- **Routes take `apiClients`.** Every Euler and composite route (`fetch...FromEulerRoute`, `RouteConfig.*`) receives `{ webClient, apiClients, ... }` and picks the client it needs. If you call or override a route, pass `connection.apiClients` or `webClient.apiClients`.
+- **Use the client that owns the endpoint.** TikTok LIVE calls are on `apiClients.tiktokLive` (for example `apiClients.tiktokLive.rooms.fetchWebcastURL(...)`); request signing is on `apiClients.tiktok` (`apiClients.tiktok.signing.signTikTokUrl(...)`, formerly `apiClient.general.signTikTokUrl(...)`). `SignTikTokUrlBodyMethodEnum` and `SignTikTokUrlResponse` now come from `tiktok-api-sdk`.
+- **You can pass one client or both.** With the `apiClients` option (or the `WebcastHttpClient` argument), a client you leave out is built from the configuration of the one you pass, so both use the same API key and base path. `resolveEulerClients(partial)` does this; with nothing passed, the cached pair from `SignConfig` is used.
 - **`country` on `fetchSignedWebSocketFromEulerRoute` is ignored.** The sign server's connect route no longer accepts a country override. The parameter is still accepted, marked deprecated, so existing calls compile.
 - **Three LIVE SDK calls take extra optional arguments** ahead of `options` (`retrieveRoomId`, `retrieveRoomInfo`, `retrieveWebcastGiftGallery`). This only matters if you call the SDK client directly; the connector's own routes are unchanged for callers.
 

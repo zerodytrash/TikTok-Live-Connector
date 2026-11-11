@@ -3,8 +3,7 @@ import * as tikTokSchema from 'tiktok-live-proto/v3';
 import { ProtoMessageFetchResult, WebcastPushFrame } from 'tiktok-live-proto/v3';
 import type { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 import { ClientOptions as WsWebSocketConfig } from 'ws';
-import EulerStreamApiClient from 'tiktok-live-api-sdk';
-import type { EulerApiClients } from '@/types/route';
+import type { TikTokApiClients } from '@/types/route';
 import { GetWebConfigParams, WebcastGotHttpConfig } from '@/types/web';
 import { WebcastWebSocketConfigDefaults } from '@/lib/ws';
 import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
@@ -64,12 +63,7 @@ export type TikTokLiveConnectionProviderOptions = {
      * `tiktok` is the `tiktok-api-sdk` client (request signing) and `tiktokLive` the `tiktok-live-api-sdk`
      * client (TikTok LIVE routes). Either may be omitted; a missing one is built from the other's configuration.
      */
-    apiClients?: Partial<EulerApiClients>
-
-    /**
-     * @deprecated Use `apiClients: { tiktokLive }`. Ignored when `apiClients` is passed.
-     */
-    eulerApiInstance?: EulerStreamApiClient
+    apiClients?: Partial<TikTokApiClients>
 } & TikTokLiveConnectionBundledAuthOptions
 
 

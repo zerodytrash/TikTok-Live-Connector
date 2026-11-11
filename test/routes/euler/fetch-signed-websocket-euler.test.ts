@@ -46,9 +46,9 @@ describe('fetchSignedWebSocketFromEulerRoute', () => {
     ])('$description', async ({ headers, expected }) => {
         vi.stubEnv('SIGN_SERVER_MESSAGE_DISABLED', '');
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
-        apiClient.rooms.fetchWebcastURL.mockResolvedValue(createAxiosResponse(
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
+        tiktokLive.rooms.fetchWebcastURL.mockResolvedValue(createAxiosResponse(
             Buffer.from(JSON.stringify({
                 message: 'Synthetic signing quota exceeded.',
                 limit_label: 'minute'
@@ -69,6 +69,6 @@ describe('fetchSignedWebSocketFromEulerRoute', () => {
             message: expect.stringContaining('(minute) Too many connections started')
         });
         await expect(result).rejects.toThrow('Synthetic signing quota exceeded.');
-        expect(apiClient.rooms.fetchWebcastURL).toHaveBeenCalledTimes(1);
+        expect(tiktokLive.rooms.fetchWebcastURL).toHaveBeenCalledTimes(1);
     });
 });

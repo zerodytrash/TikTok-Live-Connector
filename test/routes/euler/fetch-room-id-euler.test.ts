@@ -5,18 +5,18 @@ import { createAxiosResponse, createMockApiClients, createMockEulerClient, creat
 describe('fetchRoomIdFromEulerRoute', () => {
     it('delegates to the euler webcast client', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         const responseBody = {
             code: 200,
             ok: true,
             room_id: TEST_ROOM_ID
         };
 
-        apiClient.anchors.retrieveRoomId.mockResolvedValue(createAxiosResponse(responseBody));
+        tiktokLive.anchors.retrieveRoomId.mockResolvedValue(createAxiosResponse(responseBody));
 
         await expect(fetchRoomIdFromEulerRoute({ webClient, apiClients, uniqueId: TEST_UNIQUE_ID })).resolves.toEqual(responseBody);
         // (creatorId, creatorIdType, options)
-        expect(apiClient.anchors.retrieveRoomId).toHaveBeenCalledWith(TEST_UNIQUE_ID, undefined, undefined);
+        expect(tiktokLive.anchors.retrieveRoomId).toHaveBeenCalledWith(TEST_UNIQUE_ID, undefined, undefined);
     });
 });

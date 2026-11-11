@@ -13,10 +13,10 @@ import {
 describe('sendRoomChatFromEulerRoute', () => {
     it('sends chat with cookie auth when cookies are available', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
         webClient.cookieJar.getCookieString.mockResolvedValue('sessionid=abc');
-        apiClient.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse({
+        tiktokLive.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse({
             ok: true
         }));
 
@@ -27,7 +27,7 @@ describe('sendRoomChatFromEulerRoute', () => {
             content: 'hello world'
         })).resolves.toEqual({ ok: true });
 
-        expect(apiClient.rooms.sendRoomChat).toHaveBeenCalledWith(
+        expect(tiktokLive.rooms.sendRoomChat).toHaveBeenCalledWith(
             TEST_ROOM_ID,
             {
                 content: 'hello world'
@@ -42,9 +42,9 @@ describe('sendRoomChatFromEulerRoute', () => {
         const webClient = createMockWebClient({
             oAuthSessionBundle: createOAuthTokenSessionBundle('oauth-123')
         });
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
-        apiClient.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse({
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
+        tiktokLive.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse({
             ok: true
         }));
 
@@ -55,7 +55,7 @@ describe('sendRoomChatFromEulerRoute', () => {
             content: 'hello world'
         })).resolves.toEqual({ ok: true });
 
-        expect(apiClient.rooms.sendRoomChat).toHaveBeenCalledWith(
+        expect(tiktokLive.rooms.sendRoomChat).toHaveBeenCalledWith(
             TEST_ROOM_ID,
             expect.any(Object),
             'oauth-123',
@@ -66,8 +66,8 @@ describe('sendRoomChatFromEulerRoute', () => {
 
     it('rejects when no room id can be resolved', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
 
         await expect(sendRoomChatFromEulerRoute({
             webClient,
@@ -79,9 +79,9 @@ describe('sendRoomChatFromEulerRoute', () => {
 
     it('translates premium auth failures into a premium feature error', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
-        apiClient.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse(
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
+        tiktokLive.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse(
             {
                 message: 'forbidden'
             },
@@ -100,9 +100,9 @@ describe('sendRoomChatFromEulerRoute', () => {
 
     it('rejects on non-200 non-premium failures', async () => {
         const webClient = createMockWebClient();
-        const apiClient = createMockEulerClient();
-        const apiClients = createMockApiClients({ tiktokLive: apiClient });
-        apiClient.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse(
+        const tiktokLive = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive });
+        tiktokLive.rooms.sendRoomChat.mockResolvedValue(createAxiosResponse(
             {
                 message: 'server error'
             },
