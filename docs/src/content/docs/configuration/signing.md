@@ -9,19 +9,32 @@ The connector obtains signed WebSocket connection details through `RouteConfig.f
 
 ## API key
 
-Set `SIGN_API_KEY` before starting your process, or supply `signApiKey` to the first connection. A provider API key is separate from a TikTok session cookie.
+Set `SIGN_API_KEY` before starting your process, or supply `apiKey` to the first connection. A provider API key is separate from a TikTok session cookie.
 
 ```ts
 import { TikTokLiveConnection } from 'tiktok-live-connector';
 
 const connection = new TikTokLiveConnection('creator_username', {
-    signApiKey: process.env.SIGN_API_KEY,
+    apiKey: process.env.SIGN_API_KEY,
+});
+```
+
+One key is used for both SDK clients. If request signing and the TikTok LIVE routes use different keys, pass one per client:
+
+```ts
+import { TikTokLiveConnection } from 'tiktok-live-connector';
+
+const connection = new TikTokLiveConnection('creator_username', {
+    apiKey: {
+        tiktok: 'your-tiktok-api-key',          // tiktok-api-sdk: request signing
+        tiktokLive: 'your-tiktok-live-api-key', // tiktok-live-api-sdk: TikTok LIVE routes
+    },
 });
 ```
 
 ## Global configuration and caching
 
-`SignConfig` contains the SDK configuration: `basePath`, `apiKey`, `baseOptions`, and an optional `cachedInstances`. `createEulerClients()` constructs both SDK clients, `{ tiktok, tiktokLive }`, on first use and caches the pair. Later calls return that pair.
+`SignConfig` contains the SDK configuration: `basePath`, `apiKey` (one key, or `{ tiktok, tiktokLive }` for one key per client), `baseOptions`, and an optional `cachedInstances`. `createEulerClients()` constructs both SDK clients, `{ tiktok, tiktokLive }`, on first use and caches the pair. Later calls return that pair.
 
 Set global options before constructing any connection. Changing `SignConfig` afterward does not rebuild the cached SDK instance or update existing connections.
 

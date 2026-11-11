@@ -60,8 +60,8 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    *
    * @param uniqueId TikTok username (with or without leading `@`, or a full `https://www.tiktok.com/@user/live` URL).
    * @param options Optional connection options.
-   * @param options.signApiKey Optional Euler Stream API key. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild an already cached provider client; an explicit `apiClients` uses its own configuration.
-   * @param options.apiClients Optional pre-built Euler Stream API clients (`tiktok`, `tiktokLive`). Take precedence over `signApiKey`.
+   * @param options.apiKey Optional Euler Stream API key: one key for both SDK clients, or `{ tiktok, tiktokLive }` when each client has its own. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild already cached provider clients; an explicit `apiClients` uses its own configuration.
+   * @param options.apiClients Optional pre-built Euler Stream API clients (`tiktok`, `tiktokLive`). Take precedence over `apiKey`.
    * @param options.session Authenticated session bundle. `session.cookie` seeds the cookie jar; `session.oAuthToken` is stored for provider routes that support it. Authenticated WebSocket types require cookies.
    * @param options.authenticateWs Forward session cookies to the signing provider and include them in the final WebSocket headers. Requires a cookie session and provider host allowlisting. OAuth is not forwarded by the default signing route.
    * @param options.useMobile Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`. Defaults to false.
@@ -92,9 +92,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       useMobile: options.useMobile
     };
 
-    // Set the API key globally if provided
-    if (options.signApiKey) {
-      SignConfig.apiKey = options.signApiKey;
+    // Set the API key globally if provided. `signApiKey` is the deprecated name of `apiKey`.
+    const apiKey = options.apiKey ?? options.signApiKey;
+    if (apiKey) {
+      SignConfig.apiKey = apiKey;
     }
 
     // Generate the webcast config

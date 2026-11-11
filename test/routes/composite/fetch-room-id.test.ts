@@ -114,6 +114,6 @@ describe('fetchRoomIdComposite', () => {
         expect(err.message).toContain('Plan does not include this route');
         expect(err.message).toContain('business');
         expect(err.message).toContain('RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true');
-        expect(err.message).toContain('signApiKey');
+        expect(err.message).toContain('`apiKey` client option');
     });
 });

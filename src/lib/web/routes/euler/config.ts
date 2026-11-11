@@ -1,6 +1,6 @@
 import TikTokLiveApiSdk, { ClientConfiguration } from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
-import type { TikTokApiClients } from '@/types/route';
+import type { TikTokApiClients, TikTokApiKey } from '@/types/route';
 import { VERSION } from '@/version';
 
 /**
@@ -20,8 +20,13 @@ const ELECTRON_TOKEN = ELECTRON_VERSION ? ` electron/${ELECTRON_VERSION}` : '';
  * Two SDKs share this configuration: `tiktok-live-api-sdk` serves the TikTok LIVE routes, and
  * `tiktok-api-sdk` serves request signing, which is not part of the LIVE package. They are created,
  * cached and passed around together as an `TikTokApiClients` bundle.
+ *
+ * `apiKey` is one key for both clients, or `{ tiktok, tiktokLive }` when each client has its own.
  */
-export type SignConfig = Partial<ClientConfiguration> & { cachedInstances?: TikTokApiClients };
+export type SignConfig = Omit<Partial<ClientConfiguration>, 'apiKey'> & {
+    apiKey?: TikTokApiKey,
+    cachedInstances?: TikTokApiClients
+};
 
 export const SignConfig: SignConfig = {
     basePath: process.env.SIGN_API_URL || 'https://api.eulerstream.com',
@@ -40,19 +45,33 @@ export const SignConfig: SignConfig = {
  *
  */
 export function createEulerClients(): TikTokApiClients {
-    const { cachedInstances, ...clientConfig } = { ...SignConfig };
-
-    if (cachedInstances) {
-        return cachedInstances;
+    if (SignConfig.cachedInstances) {
+        return SignConfig.cachedInstances;
     }
 
     SignConfig.cachedInstances = {
-        tiktok: new TikTokApiSdk(clientConfig),
-        tiktokLive: new TikTokLiveApiSdk(clientConfig)
+        tiktok: new TikTokApiSdk(clientConfigFor('tiktok')),
+        tiktokLive: new TikTokLiveApiSdk(clientConfigFor('tiktokLive'))
     };
 
     return SignConfig.cachedInstances;
 
+}
+
+/**
+ * The SignConfig settings for one of the two clients, with that client's API key.
+ *
+ * Each client gets its own copy of the request options and headers. The SDK stores the key in the
+ * headers it is given, so clients sharing one headers object would all send the key written last.
+ */
+function clientConfigFor(client: keyof TikTokApiClients): Partial<ClientConfiguration> {
+    const { cachedInstances, apiKey, ...sharedConfig } = SignConfig;
+
+    return {
+        ...sharedConfig,
+        apiKey: typeof apiKey === 'string' ? apiKey : apiKey?.[client],
+        baseOptions: { ...sharedConfig.baseOptions, headers: { ...sharedConfig.baseOptions?.headers } }
+    };
 }
 
 /**

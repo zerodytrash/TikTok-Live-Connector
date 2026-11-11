@@ -99,13 +99,13 @@ To create a new `TikTokLiveConnection` object the following parameters can be sp
 | Param Name | Required | Description |
 |------------|----------|-------------|
 | `uniqueId` | Yes | The unique username of the broadcaster. You can find this name in the URL.<br>Example: `https://www.tiktok.com/@officialgeilegisela/live` becomes `officialgeilegisela`. The leading `@` and the full URL form are also accepted. |
-| `options`  | No | Optional connection properties. Defaults are applied when a value is not specified.<br><br>`signApiKey` (default: `undefined`)<br>Euler Stream API key. When provided, it is written to the global `SignConfig.apiKey` before the underlying Euler client is created. Ignored when `apiClients` is passed.<br><br>`apiClients` (default: `undefined`)<br>Pre-built Euler Stream SDK clients, `{ tiktok, tiktokLive }`, to use for all sign-server traffic. Either may be omitted; the missing one is built from the other's configuration. Takes precedence over `signApiKey`.<br><br>`session` (default: `undefined`)<br>Authenticated session bundle. Pass `session.cookie` to seed the cookie jar with `sessionid` and `tt-target-idc`, and/or `session.oAuthToken` to send an OAuth token to the sign server. Required when `authenticateWs` or `useMobile` is true. See [Authenticated Connection](#authenticated-connection).<br><br>`authenticateWs` (default: `false`)<br>Forward the session cookies or OAuth token to the sign server so the WebSocket is authenticated. Disabled by default since signing is done by a third-party service; enabling it sends your session credentials to that service.<br><br>`useMobile` (default: `false`)<br>Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`.<br><br>`processInitialData` (default: `true`)<br>Decode and emit the message batch returned in the initial sign response (recent chat history etc.).<br><br>`fetchRoomInfoOnConnect` (default: `true`)<br>Fetch room info during connect. If the streamer is not currently live the connect rejects with `UserOfflineError`. The fetched info is stored on `connection.roomInfo` and is also accessible via [`fetchRoomInfo()`](#methods).<br><br>`enableExtendedGiftInfo` (default: `false`)<br>Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field with name, cost, and image data.<br><br>`clientPresets` (default: randomized)<br>Pre-built `{ device, screen, location }` presets. Defaults to a freshly randomized set from `getRandomPresets()`.<br><br>`webClientOptions` (default: `{}`)<br>Extra options forwarded to the underlying [`got`](https://github.com/sindresorhus/got) HTTP client (proxy agent, timeout, etc.). Headers and search params from this object are merged with the defaults; transport-only fields are passed through. See [Proxied Connection](#proxied-connection).<br><br>`wsClientOptions` (default: `{}`)<br>Extra options forwarded to the underlying [`ws`](https://github.com/websockets/ws) WebSocket client. See [Proxied Connection](#proxied-connection).<br><br>`webConfigOverrides` (default: `{}`)<br>Partial overrides for the resolved `WebcastWebConfigDefaults` used by the HTTP client. Use this to customize `DEFAULT_HTTP_CLIENT_PARAMS`, `DEFAULT_HTTP_CLIENT_HEADERS`, etc.<br><br>`wsConfigOverrides` (default: `{}`)<br>Partial overrides for the resolved `WebcastWebSocketConfigDefaults` used by the WebSocket client. Use this to customize `DEFAULT_WS_CLIENT_PARAMS` or `DEFAULT_WS_CLIENT_HEADERS`. |
+| `options`  | No | Optional connection properties. Defaults are applied when a value is not specified.<br><br>`apiKey` (default: `undefined`)<br>Euler Stream API key. Pass one key to use it for both SDK clients, or `{ tiktok, tiktokLive }` when each client has its own key. When provided, it is written to the global `SignConfig.apiKey` before the underlying Euler clients are created. Ignored when `apiClients` is passed.<br><br>`apiClients` (default: `undefined`)<br>Pre-built Euler Stream SDK clients, `{ tiktok, tiktokLive }`, to use for all sign-server traffic. Either may be omitted; the missing one is built from the other's configuration. Takes precedence over `apiKey`.<br><br>`session` (default: `undefined`)<br>Authenticated session bundle. Pass `session.cookie` to seed the cookie jar with `sessionid` and `tt-target-idc`, and/or `session.oAuthToken` to send an OAuth token to the sign server. Required when `authenticateWs` or `useMobile` is true. See [Authenticated Connection](#authenticated-connection).<br><br>`authenticateWs` (default: `false`)<br>Forward the session cookies or OAuth token to the sign server so the WebSocket is authenticated. Disabled by default since signing is done by a third-party service; enabling it sends your session credentials to that service.<br><br>`useMobile` (default: `false`)<br>Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`.<br><br>`processInitialData` (default: `true`)<br>Decode and emit the message batch returned in the initial sign response (recent chat history etc.).<br><br>`fetchRoomInfoOnConnect` (default: `true`)<br>Fetch room info during connect. If the streamer is not currently live the connect rejects with `UserOfflineError`. The fetched info is stored on `connection.roomInfo` and is also accessible via [`fetchRoomInfo()`](#methods).<br><br>`enableExtendedGiftInfo` (default: `false`)<br>Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field with name, cost, and image data.<br><br>`clientPresets` (default: randomized)<br>Pre-built `{ device, screen, location }` presets. Defaults to a freshly randomized set from `getRandomPresets()`.<br><br>`webClientOptions` (default: `{}`)<br>Extra options forwarded to the underlying [`got`](https://github.com/sindresorhus/got) HTTP client (proxy agent, timeout, etc.). Headers and search params from this object are merged with the defaults; transport-only fields are passed through. See [Proxied Connection](#proxied-connection).<br><br>`wsClientOptions` (default: `{}`)<br>Extra options forwarded to the underlying [`ws`](https://github.com/websockets/ws) WebSocket client. See [Proxied Connection](#proxied-connection).<br><br>`webConfigOverrides` (default: `{}`)<br>Partial overrides for the resolved `WebcastWebConfigDefaults` used by the HTTP client. Use this to customize `DEFAULT_HTTP_CLIENT_PARAMS`, `DEFAULT_HTTP_CLIENT_HEADERS`, etc.<br><br>`wsConfigOverrides` (default: `{}`)<br>Partial overrides for the resolved `WebcastWebSocketConfigDefaults` used by the WebSocket client. Use this to customize `DEFAULT_WS_CLIENT_PARAMS` or `DEFAULT_WS_CLIENT_HEADERS`. |
 
 #### Example Options
 
 ```ts
 const tikTokLiveConnection = new TikTokLiveConnection(tiktokUsername, {
-    signApiKey: 'your-api-key',
+    apiKey: 'your-api-key',
     processInitialData: false,
     enableExtendedGiftInfo: true,
     webConfigOverrides: {
@@ -140,7 +140,7 @@ const tikTokLiveConnection = new TikTokLiveConnection(tiktokUsername, {
 |-------------|-------------|
 | `connect([roomId])` | Connects to the live stream chat. Returns a `Promise<TikTokLiveConnectionState>` that resolves when the WebSocket is open and the room has been entered. Pass an explicit `roomId` to skip room-id resolution. |
 | `disconnect()` | Closes the WebSocket and waits for the `close` event before resolving. Safe to call even when not connected. |
-| `sendMessage(content, [roomId])` | Sends a chat message to the connected room (or to `roomId` if provided). Requires `signApiKey` and an authenticated session. See [Send Messages](#send-messages). |
+| `sendMessage(content, [roomId])` | Sends a chat message to the connected room (or to `roomId` if provided). Requires an `apiKey` and an authenticated session. See [Send Messages](#send-messages). |
 | `fetchRoomId([uniqueId])` | Resolves the room id for the configured username (or for `uniqueId` if provided). Tries HTML scrape, then the TikTok API, then Euler Stream as a fallback. |
 | `fetchIsLive([uniqueId])` | Resolves whether the user is currently live. Same fallback chain as `fetchRoomId`. |
 | `waitUntilLive([seconds], [abortSignal])` | Polls `fetchIsLive` every `seconds` seconds (minimum 30) until the streamer goes live. Reject via `abortSignal` to cancel. |
@@ -170,8 +170,9 @@ WebSocket URL signing is delegated to the [Euler Stream sign server](https://www
 [`tiktok-api-sdk`](https://www.npmjs.com/package/tiktok-api-sdk) packages. Configuration is held on the
 mutable `SignConfig` singleton.
 
-For most users, passing `signApiKey` to the `TikTokLiveConnection` constructor is enough. It writes the key to
-`SignConfig.apiKey` before the underlying Euler client is built.
+For most users, passing `apiKey` to the `TikTokLiveConnection` constructor is enough. It writes the key to
+`SignConfig.apiKey` before the underlying Euler clients are built. If the two SDK clients use different keys,
+pass one per client: `apiKey: { tiktok: '...', tiktokLive: '...' }`.
 
 For advanced cases (custom sign-server URL, extra headers, JWT auth), mutate `SignConfig` directly before
 constructing your first connection:
@@ -262,7 +263,7 @@ The Euler Stream API clients are exposed as `connection.apiClients`, a bundle of
 import { TikTokLiveConnection } from 'tiktok-live-connector';
 
 const connection = new TikTokLiveConnection('officialgeilegisela', {
-    signApiKey: 'your-api-key'
+    apiKey: 'your-api-key'
 });
 
 const response = await connection.apiClients.tiktokLive.accounts.getRateLimits();
@@ -507,7 +508,7 @@ import { TikTokLiveConnection } from 'tiktok-live-connector';
 const connection = new TikTokLiveConnection(
     'tv_asahi_news',
     {
-        signApiKey: 'your-api-key',
+        apiKey: 'your-api-key',
         authenticateWs: true,
         session: {
             cookie: {
@@ -548,7 +549,7 @@ import { TikTokLiveConnection } from 'tiktok-live-connector';
 const connection = new TikTokLiveConnection(
     'tv_asahi_news',
     {
-        signApiKey: 'your-api-key',
+        apiKey: 'your-api-key',
         authenticateWs: true,
         session: {
             cookie: {

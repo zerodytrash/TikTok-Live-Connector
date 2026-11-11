@@ -35,7 +35,7 @@ export function eulerFallbackPermissionMessage(
         `Failed to retrieve ${subject} from Euler Stream (https://www.eulerstream.com), which was attempted as a last resort ` +
         `after the TikTok HTML and API lookups failed. Euler Stream responded with HTTP ${code}: ` +
         `this fallback requires an Euler Stream API key on a plan that includes it (a business account).${serverNote} ` +
-        `If you have such a key, pass it with the \`signApiKey\` client option or the SIGN_API_KEY environment variable. ` +
+        `If you have such a key, pass it with the \`apiKey\` client option or the SIGN_API_KEY environment variable. ` +
         `If you do not have a business account, disable this fallback so the library stops trying it: ` +
         `\`import { ${configName} } from 'tiktok-live-connector'; ${configName}.skipFetchRoomIdFromEulerRoute = true;\` ` +
         `The TikTok lookups listed above will still need to succeed for the request to work.`

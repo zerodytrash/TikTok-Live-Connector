@@ -9,7 +9,7 @@ description: Send a message through the provider using an authenticated TikTok s
 import { TikTokLiveConnection } from 'tiktok-live-connector';
 
 const connection = new TikTokLiveConnection('creator_username', {
-    signApiKey: process.env.SIGN_API_KEY,
+    apiKey: process.env.SIGN_API_KEY,
     session: {
         cookie: {
             type: 'cookie',

@@ -74,7 +74,7 @@ function linearRegressionSlope(xs: number[], ys: number[]): number {
 
 async function connectOne(index: number, apiKey: string): Promise<TikTokLiveConnection> {
     const connection = new TikTokLiveConnection(TARGET_USER, {
-        signApiKey: apiKey,
+        apiKey,
         processInitialData: false,
         fetchRoomInfoOnConnect: false,
         enableExtendedGiftInfo: false

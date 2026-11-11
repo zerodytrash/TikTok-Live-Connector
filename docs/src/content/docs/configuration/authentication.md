@@ -49,7 +49,7 @@ For the default provider, set the variable to `api.eulerstream.com`. The allowli
 import { TikTokLiveConnection } from 'tiktok-live-connector';
 
 const connection = new TikTokLiveConnection('creator_username', {
-    signApiKey: process.env.SIGN_API_KEY,
+    apiKey: process.env.SIGN_API_KEY,
     authenticateWs: true,
     session: {
         cookie: {

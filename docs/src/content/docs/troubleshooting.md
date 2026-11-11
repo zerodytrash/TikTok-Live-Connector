@@ -34,7 +34,7 @@ Start with the smallest [Getting Started](/) example, the exact installed packag
 
 Room ID and live-status lookups try TikTok's HTML page, then TikTok's API, then Euler Stream. The Euler Stream step requires an API key on a plan that includes it (a business account). When the first two steps fail and Euler Stream answers 401, 402, or 403, the composite error says so and names the switch that turns the fallback off.
 
-If you have a business account, pass the key with the `signApiKey` client option or the `SIGN_API_KEY` environment variable. If you do not, disable the fallback so the library stops attempting it:
+If you have a business account, pass the key with the `apiKey` client option or the `SIGN_API_KEY` environment variable. If you do not, disable the fallback so the library stops attempting it:
 
 ```ts
 import { IsLiveRouteConfig, RoomIdRouteConfig } from 'tiktok-live-connector';

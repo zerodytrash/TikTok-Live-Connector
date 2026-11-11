@@ -27,6 +27,12 @@ export type TikTokApiClients = {
 };
 
 /**
+ * The Euler Stream API key for the SDK clients: one key used by both clients, or one key per
+ * client when they differ.
+ */
+export type TikTokApiKey = string | Record<keyof TikTokApiClients, string>;
+
+/**
  * Makes calls to Euler Stream's API
  */
 export type WebcastHttpEulerRouteArgs<T = {}> = WebcastHttpRouteArgs & {

@@ -5,6 +5,30 @@ import type TikTokApiSdk from 'tiktok-api-sdk';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { vi } from 'vitest';
 
+/**
+ * The API key each SDK client sends, read from one request per client made through a stub
+ * transport. Nothing reaches the network.
+ */
+export async function sentApiKeys(
+    clients: { tiktok: TikTokApiSdk, tiktokLive: TikTokLiveApiSdk }
+): Promise<{ tiktok: unknown, tiktokLive: unknown }> {
+    const stubTransport = {
+        adapter: async (config: InternalAxiosRequestConfig): Promise<AxiosResponse> => (
+            { data: {}, status: 200, statusText: 'OK', headers: {}, config }
+        )
+    };
+
+    const [tiktok, tiktokLive] = await Promise.all([
+        clients.tiktok.accounts.getRateLimits(undefined, stubTransport),
+        clients.tiktokLive.accounts.getRateLimits(undefined, stubTransport)
+    ]);
+
+    return {
+        tiktok: tiktok.config.headers.get('X-Api-Key'),
+        tiktokLive: tiktokLive.config.headers.get('X-Api-Key')
+    };
+}
+
 export function createCookieSessionBundle(
     overrides: Partial<CookieSessionBundle['value']> = {}
 ): CookieSessionBundle {

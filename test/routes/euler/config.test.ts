@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import TikTokLiveApiSdk from 'tiktok-live-api-sdk';
 import TikTokApiSdk from 'tiktok-api-sdk';
 import {
@@ -7,6 +7,7 @@ import {
     SignConfig
 } from '@/lib/web/routes/euler/config';
 import type { TikTokApiClients } from '@/index';
+import { sentApiKeys } from '../../lib';
 
 describe('Euler API clients', () => {
     afterEach(() => {
@@ -60,5 +61,50 @@ describe('Euler API clients', () => {
 
         expect(clients.tiktok).toBe(tiktok);
         expect(clients.tiktokLive).toBe(tiktokLive);
+    });
+});
+
+describe('Euler API keys', () => {
+    const originalApiKey = SignConfig.apiKey;
+
+    beforeEach(() => {
+        SignConfig.cachedInstances = undefined;
+    });
+
+    afterEach(() => {
+        SignConfig.apiKey = originalApiKey;
+        SignConfig.cachedInstances = undefined;
+    });
+
+    it('sends one configured key from both clients', async () => {
+        SignConfig.apiKey = 'shared-key';
+
+        expect(await sentApiKeys(createEulerClients())).toEqual({ tiktok: 'shared-key', tiktokLive: 'shared-key' });
+    });
+
+    it('sends each client its own key when one key per client is configured', async () => {
+        SignConfig.apiKey = { tiktok: 'api-key', tiktokLive: 'live-key' };
+
+        expect(await sentApiKeys(createEulerClients())).toEqual({ tiktok: 'api-key', tiktokLive: 'live-key' });
+    });
+
+    it('does not write the key into the request options that SignConfig shares between clients', () => {
+        SignConfig.apiKey = 'shared-key';
+
+        createEulerClients();
+
+        expect(Object.keys(SignConfig.baseOptions?.headers ?? {})).not.toContain('X-Api-Key');
+    });
+
+    it('leaves clients that were already handed out on their own key when the configured key changes', async () => {
+        SignConfig.apiKey = 'first-key';
+        const first = createEulerClients();
+
+        SignConfig.apiKey = 'second-key';
+        SignConfig.cachedInstances = undefined;
+        const second = createEulerClients();
+
+        expect(await sentApiKeys(first)).toEqual({ tiktok: 'first-key', tiktokLive: 'first-key' });
+        expect(await sentApiKeys(second)).toEqual({ tiktok: 'second-key', tiktokLive: 'second-key' });
     });
 });

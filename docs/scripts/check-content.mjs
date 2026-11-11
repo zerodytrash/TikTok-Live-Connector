@@ -70,7 +70,8 @@ for (const statement of optionsSource.statements) {
         'TikTokLiveConnectionOptions', 'TikTokLiveConnectionProviderOptions', 'TikTokLiveConnectionBundledAuthOptions',
     ].includes(statement.name.text)) continue;
     function visit(node) {
-        if (ts.isPropertySignature(node)) options.add(node.name.getText(optionsSource));
+        // Deprecated options stay in the types so existing code compiles, but are left out of the docs.
+        if (ts.isPropertySignature(node) && !ts.getJSDocDeprecatedTag(node)) options.add(node.name.getText(optionsSource));
         ts.forEachChild(node, visit);
     }
     visit(statement.type);

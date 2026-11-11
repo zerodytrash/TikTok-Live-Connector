@@ -3,7 +3,7 @@ import * as tikTokSchema from 'tiktok-live-proto/v3';
 import { ProtoMessageFetchResult, WebcastPushFrame } from 'tiktok-live-proto/v3';
 import type { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 import { ClientOptions as WsWebSocketConfig } from 'ws';
-import type { TikTokApiClients } from '@/types/route';
+import type { TikTokApiClients, TikTokApiKey } from '@/types/route';
 import { GetWebConfigParams, WebcastGotHttpConfig } from '@/types/web';
 import { WebcastWebSocketConfigDefaults } from '@/lib/ws';
 import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
@@ -52,8 +52,16 @@ export type TikTokLiveConnectionBundledAuthOptions = {
 export type TikTokLiveConnectionProviderOptions = {
 
     /**
+     * Euler Stream API key: one key for both SDK clients, or `{ tiktok, tiktokLive }` when each
+     * client has its own key.
+     *
      * Writes the global SignConfig API key before client construction. Explicit apiClients use
-     * their own configuration; an already cached provider client is not rebuilt when this value changes.
+     * their own configuration; already cached provider clients are not rebuilt when this value changes.
+     */
+    apiKey?: TikTokApiKey;
+
+    /**
+     * @deprecated Use `apiKey`.
      */
     signApiKey?: string;
 
