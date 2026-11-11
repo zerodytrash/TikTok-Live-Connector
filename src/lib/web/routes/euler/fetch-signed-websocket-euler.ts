@@ -50,7 +50,7 @@ export const fetchSignedWebSocketFromEulerRoute = createRoute<FetchSignedWebSock
     {
       routeId,
       roomId,
-      apiClient,
+      apiClients,
       webClient,
       useMobile,
       session,
@@ -64,7 +64,7 @@ export const fetchSignedWebSocketFromEulerRoute = createRoute<FetchSignedWebSock
     if (session && authenticateWs) {
 
       const envHost = process.env.WHITELIST_AUTHENTICATED_SESSION_ID_HOST;
-      const expectedHost = apiClient.configuration.basePath ? new URL(apiClient.configuration.basePath).host : undefined;
+      const expectedHost = apiClients.tiktokLive.configuration.basePath ? new URL(apiClients.tiktokLive.configuration.basePath).host : undefined;
 
       if (!envHost) {
         throw new AuthenticatedWebSocketConnectionError(
@@ -92,7 +92,7 @@ export const fetchSignedWebSocketFromEulerRoute = createRoute<FetchSignedWebSock
 
     let response: AxiosResponse;
     try {
-      response = await apiClient.rooms.fetchWebcastURL(
+      response = await apiClients.tiktokLive.rooms.fetchWebcastURL(
         roomId,
         LIBRARY_IDENTITY,
         cursor,

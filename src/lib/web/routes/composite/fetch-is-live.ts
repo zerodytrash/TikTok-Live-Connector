@@ -32,7 +32,7 @@ export const fetchIsLiveComposite = createRoute<FetchIsLiveRouteParams, boolean>
             routeId,
             uniqueId,
             webClient,
-            apiClient
+            apiClients
         }
     ) => {
 
@@ -69,7 +69,7 @@ export const fetchIsLiveComposite = createRoute<FetchIsLiveRouteParams, boolean>
         // Method 3 (Euler)
         if (!IsLiveRouteConfig.skipFetchRoomIdFromEulerRoute) {
             try {
-                const response = await fetchRoomIdFromEulerRoute({ webClient, apiClient, uniqueId });
+                const response = await fetchRoomIdFromEulerRoute({ webClient, apiClients, uniqueId });
                 if (EULER_PERMISSION_STATUS_CODES.includes(response.code)) {
                     throw new InvalidResponseError(
                         { routeId },

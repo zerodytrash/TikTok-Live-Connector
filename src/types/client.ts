@@ -4,6 +4,7 @@ import { ProtoMessageFetchResult, WebcastPushFrame } from 'tiktok-live-proto/v3'
 import type { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 import { ClientOptions as WsWebSocketConfig } from 'ws';
 import EulerStreamApiClient from 'tiktok-live-api-sdk';
+import type { EulerApiClients } from '@/types/route';
 import { GetWebConfigParams, WebcastGotHttpConfig } from '@/types/web';
 import { WebcastWebSocketConfigDefaults } from '@/lib/ws';
 import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
@@ -52,13 +53,21 @@ export type TikTokLiveConnectionBundledAuthOptions = {
 export type TikTokLiveConnectionProviderOptions = {
 
     /**
-     * Writes the global SignConfig API key before client construction. An explicit eulerApiInstance uses
-     * its own configuration; an already cached provider client is not rebuilt when this value changes.
+     * Writes the global SignConfig API key before client construction. Explicit apiClients use
+     * their own configuration; an already cached provider client is not rebuilt when this value changes.
      */
     signApiKey?: string;
 
     /**
-     * Pass an existing instance of the Euler Stream API client to be used for all requests to Euler's endpoints. Or use SignConfig.
+     * Pass existing Euler Stream API clients to be used for all requests to Euler's endpoints. Or use SignConfig.
+     *
+     * `tiktok` is the `tiktok-api-sdk` client (request signing) and `tiktokLive` the `tiktok-live-api-sdk`
+     * client (TikTok LIVE routes). Either may be omitted; a missing one is built from the other's configuration.
+     */
+    apiClients?: Partial<EulerApiClients>
+
+    /**
+     * @deprecated Use `apiClients: { tiktokLive }`. Ignored when `apiClients` is passed.
      */
     eulerApiInstance?: EulerStreamApiClient
 } & TikTokLiveConnectionBundledAuthOptions

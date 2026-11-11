@@ -51,4 +51,4 @@ The class is the default export of its source module, rather than a named packag
 
 ## Provider access
 
-`webClient.apiClient` and `connection.apiClient` refer to the same SDK instance. Provider SDK features beyond the connector's route registry are documented by [Euler Stream](https://www.eulerstream.com/docs). A route appearing in that SDK does not imply it is free, authenticated, or supported by the connector's own helpers.
+`webClient.apiClients` and `connection.apiClients` refer to the same pair of SDK clients, `tiktok` (`tiktok-api-sdk`) and `tiktokLive` (`tiktok-live-api-sdk`). Provider SDK features beyond the connector's route registry are documented by [Euler Stream](https://www.eulerstream.com/docs). A route appearing in that SDK does not imply it is free, authenticated, or supported by the connector's own helpers.

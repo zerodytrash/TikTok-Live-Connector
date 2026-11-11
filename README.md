@@ -152,7 +152,8 @@ const tikTokLiveConnection = new TikTokLiveConnection(tiktokUsername, {
 | Property Name | Description |
 |---------------|-------------|
 | `webClient: WebcastHttpClient` | The HTTP client used to talk to TikTok's web and webcast APIs. Holds the cookie jar, the merged client params, and the merged client headers. |
-| `apiClient: EulerStreamApiClient` | The Euler Stream API client used for sign-server traffic and other premium endpoints. Equivalent to `webClient.apiClient`. |
+| `apiClients: EulerApiClients` | The Euler Stream API clients: `tiktokLive` (`tiktok-live-api-sdk`) for the TikTok LIVE routes and `tiktok` (`tiktok-api-sdk`) for request signing and other premium endpoints. Equivalent to `webClient.apiClients`. |
+| `apiClient` | Deprecated. Same as `apiClients.tiktokLive`. |
 | `wsClient: WebcastWebSocketClient \| null` | The active WebSocket client. `null` until the connection is established and after disconnect. |
 | `options: TikTokLiveConnectionMutableOptions` | The subset of options retained on the instance (`processInitialData`, `fetchRoomInfoOnConnect`, `enableExtendedGiftInfo`, `authenticateWs`, `useMobile`). |
 | `roomInfo: RoomInfo \| null` | The room info object cached from the most recent `fetchRoomInfo()` call (or from connect, when `fetchRoomInfoOnConnect` is true). |
@@ -188,8 +189,8 @@ SignConfig.baseOptions.headers = {
 ```
 
 > [!IMPORTANT]
-> `SignConfig` is read once when the underlying Euler client is first instantiated and the result is cached.
-> Mutate it before constructing the first `TikTokLiveConnection`, or pass an explicit `eulerApiInstance` to
+> `SignConfig` is read once when the underlying Euler clients are first instantiated and the result is cached.
+> Mutate it before constructing the first `TikTokLiveConnection`, or pass explicit `apiClients` to
 > bypass the cache.
 
 ## Accessing TikTok LIVE Routes
@@ -214,7 +215,7 @@ response. The currently registered routes are:
 
 ### Example Usage
 
-Routes need a `webClient` (and an `apiClient` for Euler routes), both of which are exposed on a
+Routes need a `webClient` (and `apiClients` for Euler routes), both of which are exposed on a
 `TikTokLiveConnection` instance:
 
 ```ts
@@ -247,9 +248,13 @@ RouteConfig.fetchSignedWebSocketFromProvider = async (args) => {
 
 ## Accessing 3rd-Party (Euler Stream) Routes
 
-The Euler Stream API client is exposed as `connection.apiClient`. It wraps every endpoint published by the
-[`@eulerstream/euler-api-sdk`](https://github.com/eulerstream/EulerApiSdk) package, including premium and
-analytics endpoints not bundled into `RouteConfig`.
+The Euler Stream API clients are exposed as `connection.apiClients`, a bundle of two SDK clients:
+
+- `apiClients.tiktokLive` wraps the TikTok LIVE endpoints published by the
+  [`tiktok-live-api-sdk`](https://www.npmjs.com/package/tiktok-live-api-sdk) package.
+- `apiClients.tiktok` wraps the general TikTok API published by the
+  [`tiktok-api-sdk`](https://www.npmjs.com/package/tiktok-api-sdk) package: request signing, users, videos and
+  the other premium and analytics endpoints not bundled into `RouteConfig`.
 
 ### Example 1: Fetching Rate Limits
 
@@ -260,7 +265,7 @@ const connection = new TikTokLiveConnection('officialgeilegisela', {
     signApiKey: 'your-api-key'
 });
 
-const response = await connection.apiClient.webcast.getRateLimits();
+const response = await connection.apiClients.tiktokLive.accounts.getRateLimits();
 console.log('Rate Limits:', response.data);
 ```
 
@@ -272,12 +277,12 @@ not ship your raw API key. Mint a short-lived JWT on your server and hand that t
 #### Server-Side
 
 ```ts
-import { SignConfig, createEulerClient } from 'tiktok-live-connector';
+import { SignConfig, createEulerClients } from 'tiktok-live-connector';
 
 SignConfig.apiKey = 'your_server_side_api_key';
-const apiClient = createEulerClient();
+const { tiktokLive } = createEulerClients();
 
-const res = await apiClient.authentication.createJWT(
+const res = await tiktokLive.authentication.createJWT(
     122, // Your account ID
     {
         limits: { minute: 5, hour: 5, day: 5 },

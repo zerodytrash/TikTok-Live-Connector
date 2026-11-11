@@ -2,11 +2,11 @@ import { URL } from 'url';
 import { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
 import { InvalidRequestError, PremiumFeatureError, SignatureMissingTokensError } from '@/types';
 import { createRoute } from '@/lib/web/lib/route-wrapper';
-import { WebcastHttpTikTokApiRouteArgs } from '@/types/route';
+import { WebcastHttpEulerRouteArgs } from '@/types/route';
 import { EulerFetchRoute } from '@/lib/web/routes/routes';
 import { LIBRARY_IDENTITY } from '@/lib/web/routes/euler/config';
 
-// External-facing params type consumed by `WebcastHttpClient.signatureProvider`. Does not include `apiClient`.
+// External-facing params type consumed by `WebcastHttpClient.signatureProvider`. Does not include `apiClients`.
 export type WebcastSignerParams = {
     url: string | URL,
     method: SignTikTokUrlBodyMethodEnum,
@@ -15,7 +15,7 @@ export type WebcastSignerParams = {
 
 export type WebcastSignerResponse = SignTikTokUrlResponse;
 
-export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpTikTokApiRouteArgs<WebcastSignerParams>;
+export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpEulerRouteArgs<WebcastSignerParams>;
 
 /**
  * Signs an arbitrary TikTok webcast URL through the Euler Stream sign server, returning the
@@ -25,7 +25,7 @@ export type FetchWebcastSignatureFromEulerRouteParams = WebcastHttpTikTokApiRout
  * If `webClient.cookieJar` already holds a `sessionid` and `tt-target-idc` pair, both are forwarded
  * to the sign server so the resulting signature is bound to that session.
  *
- * @param apiClient The TikTok API client (`tiktok-api-sdk`) used to issue the sign request.
+ * @param apiClients The Euler Stream API clients; this route signs through `tiktok` (`tiktok-api-sdk`).
  * @param webClient The HTTP client whose cookie jar provides any optional session bundle.
  * @param url The original TikTok URL (string or `URL`) to sign.
  * @param method HTTP method the signed URL will be used with.
@@ -40,7 +40,7 @@ export const fetchWebcastSignatureFromEulerRoute = createRoute<FetchWebcastSigna
             url,
             method,
             userAgent,
-            apiClient,
+            apiClients,
             webClient,
             options
         }
@@ -64,7 +64,7 @@ export const fetchWebcastSignatureFromEulerRoute = createRoute<FetchWebcastSigna
         }
 
         // Sign the URL
-        const response = await apiClient.signing.signTikTokUrl(
+        const response = await apiClients.tiktok.signing.signTikTokUrl(
             {
                 url: cleanUrl,
                 method: method,

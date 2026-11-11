@@ -110,6 +110,22 @@ export function createMockTikTokApiClient(
     return client as unknown as TikTokApiSdk & typeof client;
 }
 
+/**
+ * The `apiClients` bundle that routes take, with both SDK clients mocked. Pass the mock a test
+ * asserts on; the other one is filled in.
+ */
+export function createMockApiClients(
+    overrides: {
+        tiktok?: ReturnType<typeof createMockTikTokApiClient>,
+        tiktokLive?: ReturnType<typeof createMockEulerClient>
+    } = {}
+) {
+    return {
+        tiktok: overrides.tiktok ?? createMockTikTokApiClient(),
+        tiktokLive: overrides.tiktokLive ?? createMockEulerClient()
+    };
+}
+
 export function createAxiosResponse<T>(
     data: T,
     overrides: Partial<AxiosResponse<T>> = {}

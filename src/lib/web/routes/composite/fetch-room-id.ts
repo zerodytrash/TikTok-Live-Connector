@@ -35,7 +35,7 @@ export const fetchRoomIdComposite = createRoute<FetchRoomIdRouteParams, string>(
             routeId,
             uniqueId,
             webClient,
-            apiClient
+            apiClients
         }
     ) => {
 
@@ -68,7 +68,7 @@ export const fetchRoomIdComposite = createRoute<FetchRoomIdRouteParams, string>(
         // Method 3 (Euler Fallback)
         if (!RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute) {
             try {
-                const response = await fetchRoomIdFromEulerRoute({ webClient, apiClient, uniqueId });
+                const response = await fetchRoomIdFromEulerRoute({ webClient, apiClients, uniqueId });
                 if (EULER_PERMISSION_STATUS_CODES.includes(response.code)) {
                     throw new InvalidResponseError(
                         { routeId },

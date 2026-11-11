@@ -10,14 +10,14 @@ export type FetchRoomIdFromEulerRouteParams = WebcastHttpEulerRouteArgs<{
 /**
  * Fetches a room ID from Euler Stream using the provided uniqueId.
  *
- * @param apiClient The Euler Stream API client to use for the request.
+ * @param apiClients The Euler Stream API clients; this route uses `tiktokLive`.
  * @param uniqueId  The unique identifier (username) of the TikTok user whose room ID is being fetched.
  */
 export const fetchRoomIdFromEulerRoute = createRoute<FetchRoomIdFromEulerRouteParams, WebcastRoomIdRouteResponse>(
     EulerFetchRoute.FETCH_ROOM_ID,
-    async ({ apiClient, uniqueId, options }) => {
+    async ({ apiClients, uniqueId, options }) => {
 
-        const fetchResponse = await apiClient
+        const fetchResponse = await apiClients.tiktokLive
             .anchors
             .retrieveRoomId(uniqueId, undefined, options);
 

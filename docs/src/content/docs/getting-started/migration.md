@@ -41,7 +41,7 @@ The small `BattleUserInfo` nested in Power-Up cards uses `userId`, `displayId`, 
 
 ## Routes, HTTP clients, and types
 
-Routes are functions accepting one argument object. Use `RouteConfig` or the exported `fetch...Route` functions, passing `webClient` and, for provider routes, `apiClient`. The old route classes and `TikTokWebClient` wrapper are replaced by this interface.
+Routes are functions accepting one argument object. Use `RouteConfig` or the exported `fetch...Route` functions, passing `webClient` and, for provider routes, `apiClients`. The old route classes and `TikTokWebClient` wrapper are replaced by this interface.
 
 `WebcastHttpClient` uses Got. Its cookie jar exposes `store`, `getSessionBundle()`, and `setSessionBundle()` instead of old direct `sessionId` properties.
 

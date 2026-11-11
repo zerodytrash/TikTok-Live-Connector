@@ -28,6 +28,7 @@ import {
 } from '@/types/events';
 import { ControlAction, EnvelopeBusinessType, ProtoMessageFetchResult } from 'tiktok-live-proto/v3';
 import EulerStreamApiClient, { WebcastRoomChatRouteResponse } from 'tiktok-live-api-sdk';
+import type { EulerApiClients } from '@/types/route';
 import { WebcastHttpClient } from '@/lib/web/lib/http-client';
 import { EulerFetchRoute, RoomInfoResponse } from '@/lib/web/routes';
 import { HandleError } from '@/lib/client/utilities';
@@ -60,7 +61,8 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    * @param uniqueId TikTok username (with or without leading `@`, or a full `https://www.tiktok.com/@user/live` URL).
    * @param options Optional connection options.
    * @param options.signApiKey Optional Euler Stream API key. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild an already cached provider client; an explicit `eulerApiInstance` uses its own configuration.
-   * @param options.eulerApiInstance Optional pre-built Euler Stream API client. Takes precedence over `signApiKey`.
+   * @param options.apiClients Optional pre-built Euler Stream API clients (`tiktok`, `tiktokLive`). Take precedence over `signApiKey`.
+   * @param options.eulerApiInstance Deprecated. Use `options.apiClients.tiktokLive`.
    * @param options.session Authenticated session bundle. `session.cookie` seeds the cookie jar; `session.oAuthToken` is stored for provider routes that support it. Authenticated WebSocket types require cookies.
    * @param options.authenticateWs Forward session cookies to the signing provider and include them in the final WebSocket headers. Requires a cookie session and provider host allowlisting. OAuth is not forwarded by the default signing route.
    * @param options.useMobile Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`. Defaults to false.
@@ -111,7 +113,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // Instantiate the Web Client
     this._webClient = new WebcastHttpClient(
       webcastWebConfig,
-      options.eulerApiInstance,
+      options.apiClients ?? (options.eulerApiInstance ? { tiktokLive: options.eulerApiInstance } : undefined),
       options.webClientOptions
     );
 
@@ -141,6 +143,13 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
   /**
    * Get an instance of the underlying API Client
+   */
+  public get apiClients(): EulerApiClients {
+    return this._webClient.apiClients;
+  }
+
+  /**
+   * @deprecated Use `apiClients.tiktokLive`.
    */
   public get apiClient(): EulerStreamApiClient {
     return this._webClient.apiClient;
@@ -315,7 +324,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       fetchResultRoomId
     } = await RouteConfig.fetchSignedWebSocketFromProvider({
       webClient: this._webClient,
-      apiClient: this.apiClient,
+      apiClients: this.apiClients,
       roomId: roomId,
       cursor: this.clientParams.cursor,
       ...bundledOptions
@@ -397,7 +406,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       {
         uniqueId,
         webClient: this.webClient,
-        apiClient: this.apiClient
+        apiClients: this.apiClients
       }
     );
     return this._webClient.roomId;
@@ -412,7 +421,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       {
         uniqueId: uniqueId,
         webClient: this.webClient,
-        apiClient: this.apiClient
+        apiClients: this.apiClients
       }
     );
   }
@@ -460,7 +469,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
         content,
         roomId,
         webClient: this.webClient,
-        apiClient: this.apiClient
+        apiClients: this.apiClients
       }
     );
 

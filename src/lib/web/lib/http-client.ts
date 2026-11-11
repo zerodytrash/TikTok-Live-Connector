@@ -6,8 +6,9 @@ import { WebcastWebConfigDefaults } from '@/lib/web/defaults';
 import { RouteConfig } from '@/lib/web/config';
 import { isIP } from 'node:net';
 import EulerStreamApiClient from 'tiktok-live-api-sdk';
-import TikTokApiSdk, { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
-import { createEulerClient, createTikTokApiClient } from '@/lib/web/routes/euler/config';
+import { SignTikTokUrlBodyMethodEnum, SignTikTokUrlResponse } from 'tiktok-api-sdk';
+import { resolveEulerClients } from '@/lib/web/routes/euler/config';
+import type { EulerApiClients } from '@/types/route';
 import { WebcastGotHttpConfig } from '@/types/web';
 
 
@@ -18,8 +19,7 @@ export class WebcastHttpClient {
 
     // HTTP Client Instance, protected to hint that you should be careful when accessing this
     protected readonly _gotInstance: Got;
-    protected readonly _eulerApiInstance: EulerStreamApiClient;
-    protected readonly _tikTokApiInstance: TikTokApiSdk;
+    protected readonly _apiClients: EulerApiClients;
     protected readonly _webcastWebConfig: WebcastWebConfigDefaults;
 
     // Publicly accessible options
@@ -31,12 +31,13 @@ export class WebcastHttpClient {
      * Instantiate a Webcast HTTP Client
      *
      * @param webcastWebConfig Randomized config for Webcast requests
-     * @param eulerApiInstance Rarely needed override for the cached & lazy-loaded API client
+     * @param apiClients Rarely needed override for the cached & lazy-loaded API clients. Either client may be
+     * omitted; a missing one is built from the other's configuration
      * @param gotHttpConfig Rarely needed override for the Got HTTP library configuration
      */
     constructor(
         webcastWebConfig: WebcastWebConfigDefaults,
-        eulerApiInstance?: EulerStreamApiClient,
+        apiClients?: Partial<EulerApiClients>,
         gotHttpConfig?: WebcastGotHttpConfig
     ) {
 
@@ -52,14 +53,10 @@ export class WebcastHttpClient {
         this.clientParams = cleanWebcastConfig.DEFAULT_HTTP_CLIENT_PARAMS;
         this.clientHeaders = cleanWebcastConfig.DEFAULT_HTTP_CLIENT_HEADERS;
         this.cookieJar = new WebcastCookieJar(webcastWebConfig);
-        this._eulerApiInstance = eulerApiInstance ?? createEulerClient();
-
-        // Request signing lives in tiktok-api-sdk; the TikTok LIVE routes come from tiktok-live-api-sdk.
-        // An explicitly provided LIVE client carries its own configuration (API key, base path), so the
-        // TikTok API client is built from that same configuration instead of the global SignConfig.
-        this._tikTokApiInstance = eulerApiInstance
-            ? new TikTokApiSdk(eulerApiInstance.configuration)
-            : createTikTokApiClient();
+        // Two SDK clients travel together: `tiktokLive` (tiktok-live-api-sdk) for the TikTok LIVE routes and
+        // `tiktok` (tiktok-api-sdk) for request signing. A client that is not provided is built from the one
+        // that is, so both share its API key and base path; with neither, the cached pair from SignConfig is used.
+        this._apiClients = resolveEulerClients(apiClients);
         this._webcastWebConfig = cleanWebcastConfig;
 
         // Got instance: transport only. NO headers, NO searchParams in the defaults; those live on `this`.
@@ -83,17 +80,17 @@ export class WebcastHttpClient {
     }
 
     /**
-     * Get an instance of the underlying API Client
+     * Get the underlying API clients: `tiktok` (tiktok-api-sdk) and `tiktokLive` (tiktok-live-api-sdk)
      */
-    public get apiClient(): EulerStreamApiClient {
-        return this._eulerApiInstance;
+    public get apiClients(): EulerApiClients {
+        return this._apiClients;
     }
 
     /**
-     * Get an instance of the underlying TikTok API Client (`tiktok-api-sdk`), used for request signing
+     * @deprecated Use `apiClients.tiktokLive`.
      */
-    public get tikTokApiClient(): TikTokApiSdk {
-        return this._tikTokApiInstance;
+    public get apiClient(): EulerStreamApiClient {
+        return this._apiClients.tiktokLive;
     }
 
     /**
@@ -152,7 +149,7 @@ export class WebcastHttpClient {
                     method: method.toString().toUpperCase() as SignTikTokUrlBodyMethodEnum,
                     userAgent: mergedHeaders['User-Agent'] as string,
                     webClient: this,
-                    apiClient: this._tikTokApiInstance
+                    apiClients: this._apiClients
                 }
             );
 

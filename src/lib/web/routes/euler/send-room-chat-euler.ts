@@ -28,7 +28,7 @@ export const sendRoomChatFromEulerRoute = createRoute<SendRoomChatFromEulerRoute
         {
             routeId,
             webClient,
-            apiClient,
+            apiClients,
             roomId,
             content,
             options
@@ -49,7 +49,7 @@ export const sendRoomChatFromEulerRoute = createRoute<SendRoomChatFromEulerRoute
             .oAuthSessionBundle
             ?.value || undefined;
 
-        const fetchResponse = await apiClient.rooms.sendRoomChat(
+        const fetchResponse = await apiClients.tiktokLive.rooms.sendRoomChat(
             roomId,
             {
                 content

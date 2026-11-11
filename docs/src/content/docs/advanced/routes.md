@@ -3,7 +3,7 @@ title: HTTP routes and overrides
 description: All RouteConfig handlers, exported functions, and fallback controls.
 ---
 
-Each route is an async function accepting one argument object. Base routes need a `webClient`; provider and composite routes also need an `apiClient`. `WebcastHttpRouteArgs`, `WebcastHttpEulerRouteArgs`, and `WebcastHttpCompositeRouteArgs` describe those shared arguments.
+Each route is an async function accepting one argument object. Base routes need a `webClient`; provider and composite routes also need `apiClients`, the `{ tiktok, tiktokLive }` bundle of SDK clients. `WebcastHttpRouteArgs`, `WebcastHttpEulerRouteArgs`, and `WebcastHttpCompositeRouteArgs` describe those shared arguments.
 
 ## Route registry
 

@@ -16,19 +16,21 @@ export type WebcastHttpRouteArgs<T = {}> = {
 } & T
 
 /**
+ * The Euler Stream SDK clients, passed around together as one bundle.
+ *
+ * - `tiktok`: the general TikTok API (`tiktok-api-sdk`). Request signing lives here.
+ * - `tiktokLive`: the TikTok LIVE API (`tiktok-live-api-sdk`). Rooms, creators, gifts and chat live here.
+ */
+export type EulerApiClients = {
+    tiktok: TikTokApiSdk,
+    tiktokLive: EulerStreamApiClient
+};
+
+/**
  * Makes calls to Euler Stream's API
  */
 export type WebcastHttpEulerRouteArgs<T = {}> = WebcastHttpRouteArgs & {
-    apiClient: EulerStreamApiClient,
-    options?: EulerRouteRequestOptions
-} & T
-
-/**
- * Makes calls to Euler Stream's TikTok API (`tiktok-api-sdk`), e.g. request signing,
- * which is not part of the TikTok LIVE SDK
- */
-export type WebcastHttpTikTokApiRouteArgs<T = {}> = WebcastHttpRouteArgs & {
-    apiClient: TikTokApiSdk,
+    apiClients: EulerApiClients,
     options?: EulerRouteRequestOptions
 } & T
 

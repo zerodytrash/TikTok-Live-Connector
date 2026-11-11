@@ -26,7 +26,7 @@ Calling `connect()` during an existing attempt throws `AlreadyConnectingError`. 
 | `state` | A new object containing `isConnected`, `isConnecting`, `roomId`, `roomInfo`, and `availableGifts`. |
 | `options` | Retained options: `processInitialData`, `fetchRoomInfoOnConnect`, `enableExtendedGiftInfo`, `authenticateWs`, and `useMobile`. |
 | `webClient` | Managed `WebcastHttpClient`, including its cookie jar. |
-| `apiClient` | The Euler Stream SDK client used by the HTTP client. |
+| `apiClients` | The Euler Stream SDK clients used by the HTTP client: `tiktok` and `tiktokLive`. |
 | `wsClient` | Active `WebcastWebSocketClient`, or `null`. |
 | `clientParams` | The HTTP client's mutable query-parameter object. |
 

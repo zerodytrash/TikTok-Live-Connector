@@ -15,13 +15,13 @@ export type RoomGiftGalleryFromEulerResponse = WebcastGiftGalleryResponse;
  * is authenticated with the `webClient` session — cookie-based when a cookie string is available,
  * otherwise the OAuth token from the session bundle.
  *
- * @param apiClient The Euler Stream API client to use for the request.
+ * @param apiClients The Euler Stream API clients; this route uses `tiktokLive`.
  * @param webClient The HTTP client instance, used as the source of the session cookie / OAuth token.
  * @param uniqueId  The unique identifier (username) of the TikTok creator whose gift gallery is being fetched.
  */
 export const fetchRoomGiftGalleryFromEulerRoute = createRoute<RoomGiftGalleryFromEulerRouteParams, RoomGiftGalleryFromEulerResponse>(
     EulerFetchRoute.FETCH_ROOM_GIFT_GALLERY,
-    async ({ uniqueId, apiClient, webClient, options }) => {
+    async ({ uniqueId, apiClients, webClient, options }) => {
 
         const xCookieHeader: string | undefined = await webClient
             .cookieJar
@@ -31,7 +31,7 @@ export const fetchRoomGiftGalleryFromEulerRoute = createRoute<RoomGiftGalleryFro
             .oAuthSessionBundle
             ?.value || undefined;
 
-        const response = await apiClient
+        const response = await apiClients.tiktokLive
             .anchors
             .retrieveWebcastGiftGallery(
                 uniqueId,

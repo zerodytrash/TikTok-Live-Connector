@@ -41,7 +41,7 @@ SignConfig.baseOptions = {
 const connection = new TikTokLiveConnection('creator_username', {});
 ```
 
-For independent credentials or SDK settings, create a provider SDK instance and pass `eulerApiInstance`. Existing connections retain their original client reference even if you later clear `SignConfig.cachedInstance`.
+For independent credentials or SDK settings, create provider SDK instances and pass `apiClients` (`{ tiktok, tiktokLive }`; either may be omitted). Existing connections retain their original client references even if you later clear `SignConfig.cachedInstances`.
 
 ## JWTs
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ErrorReason, SignatureRateLimitError } from '@/types/errors';
 import { fetchSignedWebSocketFromEulerRoute } from '@/lib/web/routes/euler/fetch-signed-websocket-euler';
-import { createAxiosResponse, createMockEulerClient, createMockWebClient, TEST_ROOM_ID } from '../../lib';
+import { createAxiosResponse, createMockApiClients, createMockEulerClient, createMockWebClient, TEST_ROOM_ID } from '../../lib';
 
 describe('fetchSignedWebSocketFromEulerRoute', () => {
     it.each([
@@ -47,6 +47,7 @@ describe('fetchSignedWebSocketFromEulerRoute', () => {
         vi.stubEnv('SIGN_SERVER_MESSAGE_DISABLED', '');
         const webClient = createMockWebClient();
         const apiClient = createMockEulerClient();
+        const apiClients = createMockApiClients({ tiktokLive: apiClient });
         apiClient.rooms.fetchWebcastURL.mockResolvedValue(createAxiosResponse(
             Buffer.from(JSON.stringify({
                 message: 'Synthetic signing quota exceeded.',
@@ -57,7 +58,7 @@ describe('fetchSignedWebSocketFromEulerRoute', () => {
 
         const result = fetchSignedWebSocketFromEulerRoute({
             webClient,
-            apiClient,
+            apiClients,
             roomId: TEST_ROOM_ID
         });
 

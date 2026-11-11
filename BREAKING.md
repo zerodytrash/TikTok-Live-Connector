@@ -272,14 +272,23 @@ Still ships, but with significant churn:
 
 ---
 
-## 13. Euler SDKs (`tiktok-live-api-sdk` 0.9 + `tiktok-api-sdk`)
+## 13. Euler SDKs (`apiClients` bundle: `tiktok-live-api-sdk` 0.9 + `tiktok-api-sdk`)
 
-The Euler Stream SDK was split in two. `tiktok-live-api-sdk` (now `0.9.0`) carries only the TikTok LIVE routes; request signing moved to `tiktok-api-sdk` (`0.1.0`). The connector depends on both.
+The Euler Stream SDK was split in two. `tiktok-live-api-sdk` (now `0.9.0`) carries only the TikTok LIVE routes; request signing moved to `tiktok-api-sdk` (`0.1.0`). The connector depends on both and passes them around together:
 
-- **Request signing uses `tiktok-api-sdk`.** `RouteConfig.fetchWebcastSignatureFromProvider` (and `fetchWebcastSignatureFromEulerRoute`) now receive `apiClient` as a `tiktok-api-sdk` client and call `apiClient.signing.signTikTokUrl(...)`. It was `apiClient.general.signTikTokUrl(...)` on the single SDK. If you override that route, or call it yourself, pass a `tiktok-api-sdk` client.
-- **`SignTikTokUrlBodyMethodEnum` and `SignTikTokUrlResponse` come from `tiktok-api-sdk`.** They are no longer exported by `tiktok-live-api-sdk`.
-- **`WebcastHttpClient` holds two clients.** `apiClient` is still the TikTok LIVE client. The new `tikTokApiClient` getter returns the `tiktok-api-sdk` client used for signing. When you pass your own `eulerApiInstance`, the signing client is built from that instance's configuration, so it uses the same API key and base path.
-- **`SignConfig` caches both.** `createTikTokApiClient()` sits beside `createEulerClient()`, and `SignConfig.cachedTikTokApiInstance` beside `cachedInstance`.
+```ts
+type EulerApiClients = {
+    tiktok: TikTokApiSdk,          // tiktok-api-sdk: request signing and the general TikTok API
+    tiktokLive: TikTokLiveApiSdk   // tiktok-live-api-sdk: TikTok LIVE routes
+};
+```
+
+- **Routes take `apiClients`, not `apiClient`.** Every Euler and composite route (`fetch...FromEulerRoute`, `RouteConfig.*`) now receives `{ webClient, apiClients, ... }`. Each route picks the client it needs. If you call or override a route, pass the bundle: `connection.apiClients` or `webClient.apiClients`.
+- **Request signing uses `apiClients.tiktok`.** `fetchWebcastSignatureFromEulerRoute` calls `apiClients.tiktok.signing.signTikTokUrl(...)`. It was `apiClient.general.signTikTokUrl(...)` on the single SDK. `SignTikTokUrlBodyMethodEnum` and `SignTikTokUrlResponse` now come from `tiktok-api-sdk`.
+- **`connection.apiClients` and `webClient.apiClients` are new.** The `apiClient` getters remain, deprecated, and return `apiClients.tiktokLive`.
+- **New `apiClients` connection option.** Pass `{ tiktok, tiktokLive }`, or just one of them: the missing client is built from the other's configuration, so both use the same API key and base path. `eulerApiInstance` remains, deprecated, and means `apiClients: { tiktokLive }`.
+- **`new WebcastHttpClient(webcastWebConfig, apiClients?, gotHttpConfig?)`.** The second argument is now the (partial) bundle. It was a single `EulerStreamApiClient`.
+- **`SignConfig.cachedInstances` replaces `SignConfig.cachedInstance`.** It holds the bundle. `createEulerClients()` returns the cached pair, `resolveEulerClients(partial)` completes a partial bundle, and `createEulerClient()` remains, deprecated, returning the LIVE client.
 - **`country` on `fetchSignedWebSocketFromEulerRoute` is ignored.** The sign server's connect route no longer accepts a country override. The parameter is still accepted, marked deprecated, so existing calls compile.
 - **Three LIVE SDK calls take extra optional arguments** ahead of `options` (`retrieveRoomId`, `retrieveRoomInfo`, `retrieveWebcastGiftGallery`). This only matters if you call the SDK client directly; the connector's own routes are unchanged for callers.
 
