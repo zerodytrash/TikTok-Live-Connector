@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TikTokLiveConnection } from '@/lib/client';
 import { RouteConfig } from '@/lib/web/config';
+import { WebcastEvent } from '@/types/events';
+
+class ReplayClient extends TikTokLiveConnection {
+    replay(type: string, data: Record<string, unknown>) {
+        return this.processDecodedData({ type, data } as any);
+    }
+}
 
 const gifts = [{ id: 5655, name: 'Rose', diamond_count: 1 }];
 
@@ -36,5 +43,43 @@ describe('TikTokLiveConnection.fetchAvailableGifts', () => {
         await connection.fetchAvailableGifts('7300000000000000003');
         expect(fetchRoomId).not.toHaveBeenCalled();
         expect(fetchRoomGifts).toHaveBeenCalledWith({ roomId: '7300000000000000003', webClient: connection.webClient });
+    });
+
+    it('replaces the cached list when an explicit room id is fetched', async () => {
+        const otherGifts = [{ id: 7000, name: 'Other', diamond_count: 5 }];
+        vi.spyOn(RouteConfig, 'fetchRoomGifts').mockResolvedValueOnce(gifts).mockResolvedValueOnce(otherGifts);
+        const connection = new TikTokLiveConnection('creator');
+        connection.webClient.roomId = '7300000000000000001';
+
+        await connection.fetchAvailableGifts();
+        await connection.fetchAvailableGifts('7300000000000000004');
+        expect(connection.availableGifts).toEqual(otherGifts);
+        expect(connection.roomId).toBe('7300000000000000001');
+    });
+
+    it('keeps the cached list and rejects when a later fetch fails', async () => {
+        const failure = new Error('gift list unavailable');
+        vi.spyOn(RouteConfig, 'fetchRoomGifts').mockResolvedValueOnce(gifts).mockRejectedValueOnce(failure);
+        const connection = new TikTokLiveConnection('creator');
+        connection.webClient.roomId = '7300000000000000001';
+
+        await connection.fetchAvailableGifts();
+        await expect(connection.fetchAvailableGifts()).rejects.toBe(failure);
+        expect(connection.availableGifts).toEqual(gifts);
+    });
+
+    it('attaches extendedGiftInfo to gift events after a manual fetch, without enableExtendedGiftInfo', async () => {
+        vi.spyOn(RouteConfig, 'fetchRoomGifts').mockResolvedValue(gifts);
+        const connection = new ReplayClient('creator');
+        connection.webClient.roomId = '7300000000000000001';
+        const onGift = vi.fn();
+        connection.on(WebcastEvent.GIFT, onGift);
+
+        await connection.replay('WebcastGiftMessage', { giftId: 5655 });
+        expect(onGift.mock.calls[0][0].extendedGiftInfo).toBeUndefined();
+
+        await connection.fetchAvailableGifts();
+        await connection.replay('WebcastGiftMessage', { giftId: 5655 });
+        expect(onGift.mock.calls[1][0].extendedGiftInfo).toEqual(gifts[0]);
     });
 });

@@ -47,6 +47,8 @@ const gifts = await connection.fetchAvailableGifts();
 console.log(gifts.length === connection.availableGifts?.length); // true
 ```
 
+Once the list is cached, gift events carry `extendedGiftInfo` even when `enableExtendedGiftInfo` is off. Passing a `roomId` for a different room replaces the cached list.
+
 `RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are signed; their failure can prevent a connection when extended metadata is enabled.
 
 ## Related events
