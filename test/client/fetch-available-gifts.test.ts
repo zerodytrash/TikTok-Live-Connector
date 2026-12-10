@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TikTokLiveConnection } from '@/lib/client';
 import { RouteConfig } from '@/lib/web/config';
 import { WebcastEvent } from '@/types/events';
+import { WebcastPushConnection } from '@/lib/client/legacy';
 
 class ReplayClient extends TikTokLiveConnection {
     replay(type: string, data: Record<string, unknown>) {
@@ -75,11 +76,45 @@ describe('TikTokLiveConnection.fetchAvailableGifts', () => {
         const onGift = vi.fn();
         connection.on(WebcastEvent.GIFT, onGift);
 
-        await connection.replay('WebcastGiftMessage', { giftId: 5655 });
+        await connection.replay('WebcastGiftMessage', { giftId: '5655' });
         expect(onGift.mock.calls[0][0].extendedGiftInfo).toBeUndefined();
 
         await connection.fetchAvailableGifts();
-        await connection.replay('WebcastGiftMessage', { giftId: 5655 });
+        await connection.replay('WebcastGiftMessage', { giftId: '5655' });
         expect(onGift.mock.calls[1][0].extendedGiftInfo).toEqual(gifts[0]);
+    });
+
+    it('matches the string gift id of a decoded event against the numeric id of the gift list', async () => {
+        vi.spyOn(RouteConfig, 'fetchRoomGifts').mockResolvedValue(gifts);
+        const connection = new ReplayClient('creator');
+        connection.webClient.roomId = '7300000000000000001';
+        const onGift = vi.fn();
+        connection.on(WebcastEvent.GIFT, onGift);
+        await connection.fetchAvailableGifts();
+
+        // Protobuf decodes the int64 gift id as a string, while the gift list JSON carries a number.
+        await connection.replay('WebcastGiftMessage', { giftId: '5655' });
+        await connection.replay('WebcastGiftMessage', { giftId: '9999' });
+        expect(onGift.mock.calls[0][0].extendedGiftInfo).toEqual(gifts[0]);
+        expect(onGift.mock.calls[1][0].extendedGiftInfo).toBeUndefined();
+    });
+
+    it('attaches extendedGiftInfo in the legacy client as well', async () => {
+        vi.spyOn(RouteConfig, 'fetchRoomGifts').mockResolvedValue(gifts);
+        const connection = new WebcastPushConnection('creator', {});
+        connection.webClient.roomId = '7300000000000000001';
+        const onGift = vi.fn();
+        connection.on(WebcastEvent.GIFT, onGift);
+        await connection.fetchAvailableGifts();
+
+        await (connection as any).processProtoMessageFetchResult({
+            messages: [{
+                method: 'WebcastGiftMessage',
+                payload: new Uint8Array(),
+                decodedData: { type: 'WebcastGiftMessage', data: { giftId: '5655' } }
+            }]
+        });
+        expect(onGift).toHaveBeenCalledOnce();
+        expect(onGift.mock.calls[0][0].extendedGiftInfo).toEqual(gifts[0]);
     });
 });

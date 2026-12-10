@@ -654,9 +654,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
       case 'WebcastGiftMessage':
 
-        // Add extended gift info if available
+        // Add extended gift info if available. The decoded gift id is a string (int64), while the gift list
+        // JSON carries a number, so compare them as strings.
         if (Array.isArray(this.availableGifts) && data.giftId) {
-          data.extendedGiftInfo = this.availableGifts.find((x) => x.id === data.giftId);
+          data.extendedGiftInfo = this.availableGifts.find((x) => String(x.id) === String(data.giftId));
         }
 
         return this.emit(WebcastEvent.GIFT, data);

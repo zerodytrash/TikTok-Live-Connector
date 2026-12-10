@@ -58,7 +58,7 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
                     case 'WebcastGiftMessage':
                         // Add extended gift info if option enabled
                         if (Array.isArray(this.availableGifts) && simplifiedObj.giftId) {
-                            simplifiedObj.extendedGiftInfo = this.availableGifts.find((x) => x.id === simplifiedObj.giftId);
+                            simplifiedObj.extendedGiftInfo = this.availableGifts.find((x) => String(x.id) === String(simplifiedObj.giftId));
                         }
                         this.emit(WebcastEvent.GIFT, simplifiedObj);
                         break;
