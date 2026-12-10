@@ -18,7 +18,7 @@ The connector uses [Got](https://github.com/sindresorhus/got), the `got` npm pac
 
 `request()` merges per-call headers and query parameters over the client's current `clientHeaders` and `clientParams`. A signed request asks the provider for a signed URL and honors a returned User-Agent. Body, response type, retry, and other remaining options go to Got.
 
-In this checkout, `getBaseUrl()` prefixes non-loopback hosts with `http://` and loopback hosts with `https://`. It does not preserve an arbitrary full URL. This is a current transport limitation: verify the resulting URL and TLS behavior before using authenticated direct HTTP calls. If you need a different transport, replace the relevant route with one you control.
+`getBaseUrl()` prefixes hosts with `https://`, except loopback hosts (`localhost`, `127.0.0.0/8`, `::1`), which get `http://` for local development. It does not preserve an arbitrary full URL. If you need a different transport, replace the relevant route with one you control.
 
 ## Transport configuration
 

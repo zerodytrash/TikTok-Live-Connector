@@ -307,12 +307,12 @@ export class WebcastHttpClient {
     }
 
     /**
-     * Determine if a host is secure
+     * Determine if a host is a loopback host (localhost, 127.0.0.0/8 or ::1), which is reached over plain HTTP
      *
      * @param host The host to check
      * @protected
      */
-    protected isSecure(host: string): boolean {
+    protected isLoopback(host: string): boolean {
         const { hostname } = new URL(host.includes('://') ? host : `http://${host}`);
 
         return (
@@ -330,7 +330,7 @@ export class WebcastHttpClient {
      * @protected
      */
     protected getBaseUrl(host: string): string {
-        return `http${this.isSecure(host) ? 's' : ''}://${host}`;
+        return `http${this.isLoopback(host) ? '' : 's'}://${host}`;
     }
 
 }
