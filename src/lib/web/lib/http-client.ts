@@ -59,9 +59,10 @@ export class WebcastHttpClient {
         // Got instance: transport only. NO headers, NO searchParams in the defaults; those live on `this`.
         this._gotInstance = got.extend({
 
-            // Base timeout, can be overridden
+            // Base timeout; fields from the user's `timeout` override it
             timeout: {
-                request: parseInt(process.env.TIKTOK_CLIENT_TIMEOUT || '10000')
+                request: parseInt(process.env.TIKTOK_CLIENT_TIMEOUT || '10000'),
+                ...timeout
             },
 
             // Generic options
