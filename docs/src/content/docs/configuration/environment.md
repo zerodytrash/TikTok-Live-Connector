@@ -26,7 +26,7 @@ For the nonempty-value switches, the string `false` still enables the switch. Un
 
 ## Provider-message suppression
 
-The signing handler also sets the extra message to `null` for a 402 response when `SIGN_SERVER_MESSAGE_DISABLED` is enabled. The current `PremiumFeatureError` formatter expects a string, so that path can raise a formatting error instead of the intended typed error. Leave the switch unset when diagnosing a 402 response.
+The signing handler also drops the provider's extra message for a 402 response when `SIGN_SERVER_MESSAGE_DISABLED` is enabled. The request still fails with `PremiumFeatureError`; its message just omits the provider's text. Leave the switch unset when diagnosing a 402 response, so that text is shown.
 
 ## Application variables
 
