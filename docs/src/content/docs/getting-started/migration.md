@@ -54,5 +54,3 @@ Protobuf v3 types are re-exported from the package root. Do not combine v2 messa
 Listen to `SUPER_FAN_JOIN` separately from `SUPER_FAN`. Listen to `FOLLOW` and `SHARE` directly; recognized follow/share messages are routed to those events instead of `SOCIAL`.
 
 `InvalidResponseError` takes a config object containing `routeId`. Composite lookup failures expose individual errors in `config.requestErrs`. [Troubleshooting](/troubleshooting/) covers the current error classes and units for retry delays.
-
-The repository's [BREAKING.md](https://github.com/zerodytrash/TikTok-Live-Connector/blob/ts-rewrite/BREAKING.md) contains historical migration notes. Compare older notes with the current generated API when updating an application.
