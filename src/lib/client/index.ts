@@ -433,17 +433,24 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   }
 
   /**
-   * Get the available gifts in the current room
+   * Get the available gifts in the current room and cache them on `availableGifts`
+   * @param roomId Room ID to fetch gifts for. If not specified, the current room ID is used, or it is resolved first.
    * @returns Promise that will be resolved when the available gifts have been retrieved from the API
    */
   @HandleError('Failed to fetch room gifts.')
-  public async fetchAvailableGifts(): Promise<RoomGiftInfo> {
-    return RouteConfig.fetchRoomGifts(
+  public async fetchAvailableGifts(roomId: string = this.roomId): Promise<RoomGiftInfo> {
+
+    if (!roomId) {
+      roomId = await this.fetchRoomId();
+    }
+
+    this._availableGifts = await RouteConfig.fetchRoomGifts(
       {
-        roomId: this.roomId,
+        roomId: roomId,
         webClient: this.webClient
       }
     );
+    return this._availableGifts;
   }
 
   /**

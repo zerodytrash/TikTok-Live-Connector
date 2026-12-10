@@ -22,7 +22,7 @@ Calling `connect()` during an existing attempt throws `AlreadyConnectingError`. 
 | `isConnected` | Whether the high-level client has completed its connection attempt. |
 | `roomId` | Room ID held by the HTTP client; `''` when cleared. |
 | `roomInfo` | Cached result of `fetchRoomInfo()`; initially `null`. |
-| `availableGifts` | Gift list loaded during connection with `enableExtendedGiftInfo`; initially `null`. |
+| `availableGifts` | Gift list loaded during connection with `enableExtendedGiftInfo`, or by calling `fetchAvailableGifts()`; initially `null`. |
 | `state` | A new object containing `isConnected`, `isConnecting`, `roomId`, `roomInfo`, and `availableGifts`. |
 | `options` | Retained options: `processInitialData`, `fetchRoomInfoOnConnect`, `enableExtendedGiftInfo`, `authenticateWs`, and `useMobile`. |
 | `webClient` | Managed `WebcastHttpClient`, including its cookie jar. |

@@ -72,7 +72,6 @@ The high-level client skips messages without `decodedData`. A nested decode erro
 
 - `SignConfig` is cached on first provider-client creation. A later API-key assignment does not update existing clients.
 - Authenticated sockets require `authenticateWs: true`, a cookie session, and provider host allowlisting. Mobile mode does not enable that flag automatically.
-- `fetchAvailableGifts()` returns data but does not populate the high-level gift cache by itself.
 - Overriding a base registry handler does not replace imported source calls inside the composite lookup functions.
 
 These describe the checked-in code. Recheck the implementation when comparing a newer release.

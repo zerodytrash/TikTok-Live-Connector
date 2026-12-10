@@ -37,16 +37,17 @@ The gift's diamond count is metadata, not a guaranteed cash payout. Regional pri
 
 `enableExtendedGiftInfo: true` fetches the available gift list before opening the socket. The client stores the array in `connection.availableGifts` and finds matching entries for `event.extendedGiftInfo`.
 
-The public `fetchAvailableGifts()` method returns a list using the current `roomId`. It does **not** update `availableGifts` itself in this checkout. Resolve the room first if you call it before connecting:
+The public `fetchAvailableGifts()` method returns the list for the current `roomId` (resolving it first if it is not known yet) and caches it on `availableGifts`. It works before connecting:
 
 ```ts
 import { TikTokLiveConnection } from 'tiktok-live-connector';
 
-const connection = new TikTokLiveConnection('creator_username', {});
-await connection.fetchRoomId();
+const connection = new TikTokLiveConnection('creator_username');
 const gifts = await connection.fetchAvailableGifts();
-console.log(gifts);
+console.log(gifts.length === connection.availableGifts?.length); // true
 ```
+
+Once the list is cached, gift events carry `extendedGiftInfo` even when `enableExtendedGiftInfo` is off. Passing a `roomId` for a different room replaces the cached list.
 
 `RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are signed; their failure can prevent a connection when extended metadata is enabled.
 
