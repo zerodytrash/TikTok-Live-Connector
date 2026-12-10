@@ -101,7 +101,7 @@
         "tiktok-live-proto": "0.2.4",
         "got": "^15.0.3",
         "typed-emitter": "^2.1.0",
-        "ws": "^8.18.2"
+        "ws": "^8.23.2"
     },
     "devDependencies": {
         "@babel/cli": "^7.17.0",
