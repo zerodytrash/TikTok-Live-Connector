@@ -11,7 +11,7 @@ Set these in your process environment before importing or constructing the clien
 | --- | --- | --- |
 | `SIGN_API_KEY` | Unset | Initializes `SignConfig.apiKey` at module load. |
 | `SIGN_API_URL` | `https://api.eulerstream.com` | Initializes `SignConfig.basePath` at module load. |
-| `TIKTOK_CLIENT_TIMEOUT` | `10000` | Default HTTP request timeout in milliseconds, parsed when a `WebcastHttpClient` is constructed. See the timeout limitation below. |
+| `TIKTOK_CLIENT_TIMEOUT` | `10000` | Default HTTP request timeout in milliseconds, parsed when a `WebcastHttpClient` is constructed. `webClientOptions.timeout` overrides it per connection. |
 | `WS_CONNECT_TIMEOUT_MS` | `20000` | High-level wait for the WebSocket to open, in milliseconds. |
 | `WS_DISCONNECT_TIMEOUT_MS` | `2000` | Time before a closing socket is forcefully terminated, in milliseconds. |
 | `WHITELIST_AUTHENTICATED_SESSION_ID_HOST` | Unset | Exact allowed signing-provider host for authenticated signing requests. See [authentication](/configuration/authentication/). |
@@ -23,10 +23,6 @@ Set these in your process environment before importing or constructing the clien
 | `RANDOMIZE_TIKTOK_SCREEN` | Disabled | Set to `true` (case-insensitive) to randomize screen size. |
 
 For the nonempty-value switches, the string `false` still enables the switch. Unset the variable to disable it. Supply positive integer strings for timeout values.
-
-## HTTP timeout limitation
-
-The current HTTP constructor removes `webClientOptions.timeout` while separating transport options, but does not apply the removed value. Use `TIKTOK_CLIENT_TIMEOUT` for its default request timeout in this checkout, or per-request options on direct HTTP calls. A later release may change this behavior.
 
 ## Provider-message suppression
 

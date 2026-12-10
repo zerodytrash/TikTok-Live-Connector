@@ -71,7 +71,6 @@ The high-level client skips messages without `decodedData`. A nested decode erro
 ## Common configuration surprises
 
 - `SignConfig` is cached on first provider-client creation. A later API-key assignment does not update existing clients.
-- `webClientOptions.timeout` is currently dropped; use the documented environment setting or a direct per-request override.
 - Authenticated sockets require `authenticateWs: true`, a cookie session, and provider host allowlisting. Mobile mode does not enable that flag automatically.
 - Overriding a base registry handler does not replace imported source calls inside the composite lookup functions.
 

@@ -68,7 +68,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    * @param options.fetchRoomInfoOnConnect Fetch room info during connect, throwing `UserOfflineError` if the streamer is not live. Defaults to true.
    * @param options.enableExtendedGiftInfo Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field. Defaults to false.
    * @param options.clientPresets Pre-built device, screen, and location presets. Defaults to `getRandomPresets()`, whose randomization is controlled by the `RANDOMIZE_TIKTOK_*` environment variables.
-   * @param options.webClientOptions Extra `got` options applied to the HTTP client. Headers and search params are merged with the defaults. The current constructor drops the `timeout` field; use `TIKTOK_CLIENT_TIMEOUT` for the default request timeout.
+   * @param options.webClientOptions Extra `got` options applied to the HTTP client. Headers and search params are merged with the defaults, and `timeout` fields override the default request timeout (`TIKTOK_CLIENT_TIMEOUT`).
    * @param options.wsClientOptions Extra `ws` options applied to the WebSocket client.
    * @param options.webConfigOverrides Partial overrides for the resolved `WebcastWebConfigDefaults` used by the HTTP client.
    * @param options.wsConfigOverrides Partial overrides for the resolved `WebcastWebSocketConfigDefaults` used by the WebSocket client.
