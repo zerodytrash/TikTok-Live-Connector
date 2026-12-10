@@ -37,7 +37,11 @@ export const WebSocketConfigDefaults = {
     DEFAULT_WS_CLIENT_HEADERS: {
         'User-Agent': TEMPLATED_VALUE
     },
-    DEFAULT_WS_PING_INTERVAL: 10000
+    DEFAULT_WS_PING_INTERVAL: 10000,
+
+    // Close the socket when no frame at all has arrived for this long (ms). The server answers every heartbeat,
+    // so a healthy connection receives a frame at least once per ping interval. 0 disables the check.
+    DEFAULT_WS_INACTIVITY_TIMEOUT: 35000
 };
 
 export type WebcastWebSocketConfigDefaults = typeof WebSocketConfigDefaults;
