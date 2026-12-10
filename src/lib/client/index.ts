@@ -1,6 +1,7 @@
 import {
   AlreadyConnectedError,
   AlreadyConnectingError,
+  ConnectCancelledError,
   ConnectTimeoutError,
   InvalidResponseError,
   UserOfflineError
@@ -53,6 +54,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   protected _roomInfo: RoomInfo | null = null;
   protected _availableGifts: RoomGiftsResponse | null = null;
   protected _connectState: ConnectState = ConnectState.DISCONNECTED;
+
+  // The in-flight connection attempt, and whether disconnect() asked for it to be cancelled
+  protected _connectAttempt: Promise<void> | null = null;
+  protected _connectCancelled: boolean = false;
 
   /**
    * Create a new TikTokLiveConnection instance.
@@ -244,14 +249,26 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       case ConnectState.DISCONNECTED:
         try {
           this._connectState = ConnectState.CONNECTING;
-          await this._connect(roomId);
+          this._connectCancelled = false;
+          this._connectAttempt = this._connect(roomId);
+          await this._connectAttempt;
           this._connectState = ConnectState.CONNECTED;
           this.emit(ControlEvent.CONNECTED, this.state);
           return this.state;
         } catch (err) {
+          const cancelled = this._connectCancelled;
           this.setDisconnected();
+
+          // A cancellation is the caller's own doing, so it is not reported through the error event
+          if (cancelled) {
+            throw new ConnectCancelledError('The connection attempt was cancelled by disconnect().');
+          }
+
           this.handleError(err, 'Error while connecting');
           throw err;
+        } finally {
+          this._connectAttempt = null;
+          this._connectCancelled = false;
         }
     }
   }
@@ -264,6 +281,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    */
   protected async _connect(roomId?: string): Promise<void> {
     roomId ||= this.roomId || await this.fetchRoomId();
+    this.throwIfConnectCancelled();
     this.webClient.roomId = roomId;
 
     if (this.options?.fetchRoomInfoOnConnect) {
@@ -271,12 +289,14 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       if (this._roomInfo?.data?.status === 4) {
         throw new UserOfflineError('The requested user isn\'t online :(');
       }
+      this.throwIfConnectCancelled();
     }
 
     // Gift metadata is optional enrichment, so a failed fetch must not fail the connection.
     // fetchAvailableGifts() caches the list itself and reports a failure through the error event.
     if (this.options?.enableExtendedGiftInfo) {
       await this.fetchAvailableGifts().catch(() => undefined);
+      this.throwIfConnectCancelled();
     }
 
     let bundledOptions: TikTokLiveConnectionBundledAuthOptions;
@@ -323,6 +343,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       ...bundledOptions
     });
 
+    this.throwIfConnectCancelled();
 
     await this.webClient.cookieJar.processSetCookieHeader(fetchResultCookieHeader);
 
@@ -333,6 +354,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // <Optional> Process the initial data
     if (this.options?.processInitialData) {
       await this.processProtoMessageFetchResult(protoMessageFetchResult);
+      this.throwIfConnectCancelled();
     }
 
     // If we didn't receive a cursor
@@ -366,9 +388,34 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   }
 
   /**
-   * Disconnects the connection to the live stream
+   * Throws if disconnect() was called during the current connection attempt
+   * @protected
+   */
+  protected throwIfConnectCancelled(): void {
+    if (this._connectCancelled) {
+      throw new ConnectCancelledError('The connection attempt was cancelled by disconnect().');
+    }
+  }
+
+  /**
+   * Disconnects the connection to the live stream.
+   *
+   * If a connection attempt is still in progress, it is cancelled: the pending `connect()` rejects with
+   * `ConnectCancelledError`, and this promise resolves once that attempt has stopped. A request that is already
+   * in flight is allowed to finish first, so this can take as long as that request.
    */
   async disconnect(): Promise<void> {
+
+    if (this.isConnecting) {
+      this._connectCancelled = true;
+
+      // Abort a WebSocket handshake that is still in flight
+      this._wsClientInstance?.terminate();
+
+      await this._connectAttempt?.catch(() => undefined);
+      return;
+    }
+
     const wsClient = this._wsClientInstance;
     if (!this.isConnected || !wsClient) {
       this.setDisconnected();
@@ -491,6 +538,12 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   ): Promise<void> {
 
 
+    const cookie = this.options.authenticateWs ?
+      await this.webClient.cookieJar.getCookieString() :
+      await this.webClient.cookieJar.getAnonymousCookieString();
+
+    this.throwIfConnectCancelled();
+
     // Create the WebSocket
     const wsClient = this._wsClientInstance = this._wsClientProvider(
       {
@@ -498,9 +551,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
         baseUrl: wsUrl,
         wsParams: wsParams,
         wsHeaders: {
-          Cookie: this.options.authenticateWs ?
-            await this.webClient.cookieJar.getCookieString() :
-            await this.webClient.cookieJar.getAnonymousCookieString()
+          Cookie: cookie
         }
       }
     );
@@ -647,7 +698,12 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
         if (data.action === ControlAction.CONTROL_ACTION_STREAM_ENDED || data.action === ControlAction.CONTROL_ACTION_STREAM_SUSPENDED) {
           this.emit(WebcastEvent.STREAM_END, { action: data.action });
-          await this.disconnect();
+
+          // A control message in the initial batch arrives while connect() is still running. disconnect() would
+          // then wait for that same attempt, so only disconnect once a connection exists.
+          if (!this.isConnecting) {
+            await this.disconnect();
+          }
         }
 
         return;

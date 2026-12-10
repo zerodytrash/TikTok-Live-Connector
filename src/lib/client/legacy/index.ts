@@ -43,7 +43,10 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
                         const action = (message.decodedData?.data as WebcastControlMessage | undefined)?.action;
                         if (action !== undefined && [3, 4].includes(action)) {
                             this.emit(WebcastEvent.STREAM_END, { action });
-                            void this.disconnect().catch(() => {});
+                            // As in TikTokLiveConnection: a message from the initial batch must not cancel connect()
+                            if (!this.isConnecting) {
+                                void this.disconnect().catch(() => {});
+                            }
                         }
                         break;
                     case 'WebcastRoomUserSeqMessage':
