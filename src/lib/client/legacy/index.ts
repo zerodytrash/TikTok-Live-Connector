@@ -25,13 +25,23 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
 
     protected async processProtoMessageFetchResult(fetchResult: ProtoMessageFetchResult): Promise<void> {
 
-        fetchResult.messages.forEach((message) => {
+        // This method runs as an un-awaited event handler, so an error thrown by a listener must be caught
+        // per message or it becomes an unhandled rejection and stops the rest of the batch.
+        const guarded = (handler: (message: BaseProtoMessage) => void) => (message: BaseProtoMessage) => {
+            try {
+                handler(message);
+            } catch (ex) {
+                this.handleError(ex as Error, 'Failed to process decoded data');
+            }
+        };
+
+        fetchResult.messages.forEach(guarded((message) => {
             this.emit(ControlEvent.RAW_DATA, message.method, message.payload);
-        });
+        }));
 
         // Process and emit decoded data depending on the message type
         fetchResult.messages
-            .forEach((message: BaseProtoMessage) => {
+            .forEach(guarded((message: BaseProtoMessage) => {
                 let simplifiedObj = simplifyObject(message.method as keyof WebcastEventMessage, message.decodedData?.data || {});
                 this.emit(ControlEvent.DECODED_DATA, message.method, simplifiedObj, message.payload);
 
@@ -43,7 +53,10 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
                         const action = (message.decodedData?.data as WebcastControlMessage | undefined)?.action;
                         if (action !== undefined && [3, 4].includes(action)) {
                             this.emit(WebcastEvent.STREAM_END, { action });
-                            void this.disconnect().catch(() => {});
+                            // As in TikTokLiveConnection: a message from the initial batch must not cancel connect()
+                            if (!this.isConnecting) {
+                                void this.disconnect().catch(() => {});
+                            }
                         }
                         break;
                     case 'WebcastRoomUserSeqMessage':
@@ -58,7 +71,7 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
                     case 'WebcastGiftMessage':
                         // Add extended gift info if option enabled
                         if (Array.isArray(this.availableGifts) && simplifiedObj.giftId) {
-                            simplifiedObj.extendedGiftInfo = this.availableGifts.find((x) => x.id === simplifiedObj.giftId);
+                            simplifiedObj.extendedGiftInfo = this.availableGifts.find((x) => String(x.id) === String(simplifiedObj.giftId));
                         }
                         this.emit(WebcastEvent.GIFT, simplifiedObj);
                         break;
@@ -116,7 +129,7 @@ export class WebcastPushConnection extends (TikTokLiveConnection as unknown as W
                         }
                         break;
                 }
-            });
+            }));
     }
 
 

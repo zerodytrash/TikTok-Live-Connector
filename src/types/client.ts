@@ -86,7 +86,7 @@ export type TikTokLiveConnectionOptions = TikTokLiveConnectionProviderOptions & 
     /** Device, location, and screen presets. Randomization defaults are controlled by the environment. */
     clientPresets?: GetWebConfigParams;
 
-    /** Got options. Headers and searchParams are merged; the current constructor drops timeout. */
+    /** Got options. Headers and searchParams are merged; timeout fields override the default request timeout. */
     webClientOptions?: WebcastGotHttpConfig;
     /** ws transport options. Dynamic connection headers take precedence over supplied headers. */
     wsClientOptions?: WsWebSocketConfig;

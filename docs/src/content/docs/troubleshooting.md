@@ -14,6 +14,7 @@ Start with the smallest [Getting Started](/) example, the exact installed packag
 | `AlreadyConnectedError` | The client is already connected. Disconnect first or use another instance. |
 | `UserOfflineError` | The pre-connect room response reported status `4`. Check the creator's live status and room ID. |
 | `ConnectTimeoutError` | The socket did not open within `WS_CONNECT_TIMEOUT_MS`. Check the signing result, network, proxy, and socket endpoint before increasing the timeout. |
+| `ConnectCancelledError` | `disconnect()` was called while `connect()` was still running. Expected when you cancel an attempt yourself. |
 
 ## HTTP and signing errors
 
@@ -71,9 +72,7 @@ The high-level client skips messages without `decodedData`. A nested decode erro
 ## Common configuration surprises
 
 - `SignConfig` is cached on first provider-client creation. A later API-key assignment does not update existing clients.
-- `webClientOptions.timeout` is currently dropped; use the documented environment setting or a direct per-request override.
 - Authenticated sockets require `authenticateWs: true`, a cookie session, and provider host allowlisting. Mobile mode does not enable that flag automatically.
-- `fetchAvailableGifts()` returns data but does not populate the high-level gift cache by itself.
 - Overriding a base registry handler does not replace imported source calls inside the composite lookup functions.
 
 These describe the checked-in code. Recheck the implementation when comparing a newer release.

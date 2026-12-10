@@ -1,6 +1,7 @@
 import {
   AlreadyConnectedError,
   AlreadyConnectingError,
+  ConnectCancelledError,
   ConnectTimeoutError,
   InvalidResponseError,
   UserOfflineError
@@ -55,6 +56,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   protected _availableGifts: RoomGiftsResponse | null = null;
   protected _connectState: ConnectState = ConnectState.DISCONNECTED;
 
+  // The in-flight connection attempt, and whether disconnect() asked for it to be cancelled
+  protected _connectAttempt: Promise<void> | null = null;
+  protected _connectCancelled: boolean = false;
+
   /**
    * Create a new TikTokLiveConnection instance.
    *
@@ -67,9 +72,9 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    * @param options.useMobile Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`. Defaults to false.
    * @param options.processInitialData Decode and emit the message batch returned in the initial sign response. Defaults to true.
    * @param options.fetchRoomInfoOnConnect Fetch room info during connect, throwing `UserOfflineError` if the streamer is not live. Defaults to true.
-   * @param options.enableExtendedGiftInfo Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field. Defaults to false.
+   * @param options.enableExtendedGiftInfo Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field. A failed fetch is reported through the `error` event and does not fail the connection. Defaults to false.
    * @param options.clientPresets Pre-built device, screen, and location presets. Defaults to `getRandomPresets()`, whose randomization is controlled by the `RANDOMIZE_TIKTOK_*` environment variables.
-   * @param options.webClientOptions Extra `got` options applied to the HTTP client. Headers and search params are merged with the defaults. The current constructor drops the `timeout` field; use `TIKTOK_CLIENT_TIMEOUT` for the default request timeout.
+   * @param options.webClientOptions Extra `got` options applied to the HTTP client. Headers and search params are merged with the defaults, and `timeout` fields override the default request timeout (`TIKTOK_CLIENT_TIMEOUT`).
    * @param options.wsClientOptions Extra `ws` options applied to the WebSocket client.
    * @param options.webConfigOverrides Partial overrides for the resolved `WebcastWebConfigDefaults` used by the HTTP client.
    * @param options.wsConfigOverrides Partial overrides for the resolved `WebcastWebSocketConfigDefaults` used by the WebSocket client.
@@ -246,14 +251,26 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       case ConnectState.DISCONNECTED:
         try {
           this._connectState = ConnectState.CONNECTING;
-          await this._connect(roomId);
+          this._connectCancelled = false;
+          this._connectAttempt = this._connect(roomId);
+          await this._connectAttempt;
           this._connectState = ConnectState.CONNECTED;
           this.emit(ControlEvent.CONNECTED, this.state);
           return this.state;
         } catch (err) {
+          const cancelled = this._connectCancelled;
           this.setDisconnected();
+
+          // A cancellation is the caller's own doing, so it is not reported through the error event
+          if (cancelled) {
+            throw new ConnectCancelledError('The connection attempt was cancelled by disconnect().');
+          }
+
           this.handleError(err, 'Error while connecting');
           throw err;
+        } finally {
+          this._connectAttempt = null;
+          this._connectCancelled = false;
         }
     }
   }
@@ -266,6 +283,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    */
   protected async _connect(roomId?: string): Promise<void> {
     roomId ||= this.roomId || await this.fetchRoomId();
+    this.throwIfConnectCancelled();
     this.webClient.roomId = roomId;
 
     if (this.options?.fetchRoomInfoOnConnect) {
@@ -273,10 +291,14 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       if (this._roomInfo?.data?.status === 4) {
         throw new UserOfflineError('The requested user isn\'t online :(');
       }
+      this.throwIfConnectCancelled();
     }
 
+    // Gift metadata is optional enrichment, so a failed fetch must not fail the connection.
+    // fetchAvailableGifts() caches the list itself and reports a failure through the error event.
     if (this.options?.enableExtendedGiftInfo) {
-      this._availableGifts = await this.fetchAvailableGifts();
+      await this.fetchAvailableGifts().catch(() => undefined);
+      this.throwIfConnectCancelled();
     }
 
     let bundledOptions: TikTokLiveConnectionBundledAuthOptions;
@@ -323,6 +345,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       ...bundledOptions
     });
 
+    this.throwIfConnectCancelled();
 
     await this.webClient.cookieJar.processSetCookieHeader(fetchResultCookieHeader);
 
@@ -333,6 +356,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // <Optional> Process the initial data
     if (this.options?.processInitialData) {
       await this.processProtoMessageFetchResult(protoMessageFetchResult);
+      this.throwIfConnectCancelled();
     }
 
     // If we didn't receive a cursor
@@ -366,9 +390,34 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   }
 
   /**
-   * Disconnects the connection to the live stream
+   * Throws if disconnect() was called during the current connection attempt
+   * @protected
+   */
+  protected throwIfConnectCancelled(): void {
+    if (this._connectCancelled) {
+      throw new ConnectCancelledError('The connection attempt was cancelled by disconnect().');
+    }
+  }
+
+  /**
+   * Disconnects the connection to the live stream.
+   *
+   * If a connection attempt is still in progress, it is cancelled: the pending `connect()` rejects with
+   * `ConnectCancelledError`, and this promise resolves once that attempt has stopped. A request that is already
+   * in flight is allowed to finish first, so this can take as long as that request.
    */
   async disconnect(): Promise<void> {
+
+    if (this.isConnecting) {
+      this._connectCancelled = true;
+
+      // Abort a WebSocket handshake that is still in flight
+      this._wsClientInstance?.terminate();
+
+      await this._connectAttempt?.catch(() => undefined);
+      return;
+    }
+
     const wsClient = this._wsClientInstance;
     if (!this.isConnected || !wsClient) {
       this.setDisconnected();
@@ -435,17 +484,24 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   }
 
   /**
-   * Get the available gifts in the current room
+   * Get the available gifts in the current room and cache them on `availableGifts`
+   * @param roomId Room ID to fetch gifts for. If not specified, the current room ID is used, or it is resolved first.
    * @returns Promise that will be resolved when the available gifts have been retrieved from the API
    */
   @HandleError('Failed to fetch room gifts.')
-  public async fetchAvailableGifts(): Promise<RoomGiftInfo> {
-    return RouteConfig.fetchRoomGifts(
+  public async fetchAvailableGifts(roomId: string = this.roomId): Promise<RoomGiftInfo> {
+
+    if (!roomId) {
+      roomId = await this.fetchRoomId();
+    }
+
+    this._availableGifts = await RouteConfig.fetchRoomGifts(
       {
-        roomId: this.roomId,
+        roomId: roomId,
         webClient: this.webClient
       }
     );
+    return this._availableGifts;
   }
 
   /**
@@ -484,6 +540,12 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   ): Promise<void> {
 
 
+    const cookie = this.options.authenticateWs ?
+      await this.webClient.cookieJar.getCookieString() :
+      await this.webClient.cookieJar.getAnonymousCookieString();
+
+    this.throwIfConnectCancelled();
+
     // Create the WebSocket
     const wsClient = this._wsClientInstance = this._wsClientProvider(
       {
@@ -491,9 +553,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
         baseUrl: wsUrl,
         wsParams: wsParams,
         wsHeaders: {
-          Cookie: this.options.authenticateWs ?
-            await this.webClient.cookieJar.getCookieString() :
-            await this.webClient.cookieJar.getAnonymousCookieString()
+          Cookie: cookie
         }
       }
     );
@@ -522,7 +582,16 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
       const onUnexpectedResponse = (_, res) => {
         clearTimeout(connectTimeout);
+
+        if (this._wsClientInstance === wsClient) {
+          this._wsClientInstance = null;
+        }
+
         reject(new Error(`Error connecting to WebSocket with message: ${res.headers?.['handshake-msg'] || 'N/A'}`));
+
+        // ws leaves the request open when this event has a listener, so abort it here. That destroys the
+        // socket and fires 'error' then 'close', which the handlers above use to deregister everything.
+        wsClient.terminate();
       };
 
       // Note: Fires AFTER the 'error' event, so this is where we deregister events.
@@ -559,7 +628,14 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // Eagerly start piping presumptively to prevent race conditions & handle pre-connect info
     wsClient.on('protoMessageFetchResult', this.processProtoMessageFetchResult.bind(this));
     wsClient.on('imEnteredRoom', (data: DecodedWebcastPushFrame) => this.emit(ControlEvent.ENTER_ROOM, data));
-    wsClient.on('webSocketData', (data: Uint8Array) => this.emit(ControlEvent.WEBSOCKET_DATA, data));
+    wsClient.on('webSocketData', (data: Uint8Array) => {
+      // Emitted from the client's un-awaited message handler, so a throwing listener must be caught here
+      try {
+        this.emit(ControlEvent.WEBSOCKET_DATA, data);
+      } catch (ex) {
+        this.handleError(ex, 'Failed to process WebSocket data');
+      }
+    });
     wsClient.on('messageDecodingFailed', (err: any) => this.handleError(err, 'Websocket message decoding failed'));
 
     // Now wait for the promise
@@ -597,16 +673,17 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
         continue;
       }
 
-      // Emit the decoded data
-      this.emit(
-        ControlEvent.DECODED_DATA,
-        message.method,
-        message.decodedData,
-        message.payload
-      );
-
-      // Process & emit decoded data depending on the message type
+      // Emit the decoded data, then process & emit it depending on the message type. Both run listeners, and
+      // this method is called as an un-awaited event handler, so an error thrown by a listener must be caught
+      // here or it becomes an unhandled rejection.
       try {
+        this.emit(
+          ControlEvent.DECODED_DATA,
+          message.method,
+          message.decodedData,
+          message.payload
+        );
+
         await this.processDecodedData(message.decodedData);
       } catch (ex) {
         this.handleError(ex, 'Failed to process decoded data');
@@ -640,16 +717,22 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
         if (data.action === ControlAction.CONTROL_ACTION_STREAM_ENDED || data.action === ControlAction.CONTROL_ACTION_STREAM_SUSPENDED) {
           this.emit(WebcastEvent.STREAM_END, { action: data.action });
-          await this.disconnect();
+
+          // A control message in the initial batch arrives while connect() is still running. disconnect() would
+          // then wait for that same attempt, so only disconnect once a connection exists.
+          if (!this.isConnecting) {
+            await this.disconnect();
+          }
         }
 
         return;
 
       case 'WebcastGiftMessage':
 
-        // Add extended gift info if available
+        // Add extended gift info if available. The decoded gift id is a string (int64), while the gift list
+        // JSON carries a number, so compare them as strings.
         if (Array.isArray(this.availableGifts) && data.giftId) {
-          data.extendedGiftInfo = this.availableGifts.find((x) => x.id === data.giftId);
+          data.extendedGiftInfo = this.availableGifts.find((x) => String(x.id) === String(data.giftId));
         }
 
         return this.emit(WebcastEvent.GIFT, data);

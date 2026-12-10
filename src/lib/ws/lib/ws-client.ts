@@ -39,6 +39,9 @@ export class WebcastWebSocketClient extends (WebSocket as WebcastTypedWebSocket)
     protected enterUniqueId: string | null = null;
     protected roomId: string;
 
+    // When the last frame arrived, used to notice a connection that died without a close
+    protected lastMessageAt: number = Date.now();
+
     protected webcastWsConfig: WebcastWebSocketConfig;
 
     constructor(
@@ -109,6 +112,7 @@ export class WebcastWebSocketClient extends (WebSocket as WebcastTypedWebSocket)
      * @protected
      */
     protected async onMessage(message: Buffer) {
+        this.lastMessageAt = Date.now();
 
         // Emit WebSocket data
         this.emit('webSocketData', message);
@@ -140,9 +144,37 @@ export class WebcastWebSocketClient extends (WebSocket as WebcastTypedWebSocket)
     }
 
     /**
+     * Terminate the socket if nothing has been received for `DEFAULT_WS_INACTIVITY_TIMEOUT`. A connection whose
+     * network path died silently never fires 'close' on its own; terminating it does, so the usual disconnect
+     * handling runs.
+     *
+     * @returns True if the socket was terminated
+     */
+    protected terminateIfInactive(): boolean {
+        const timeout = this.webcastWsConfig.DEFAULT_WS_INACTIVITY_TIMEOUT;
+        const silentFor = Date.now() - this.lastMessageAt;
+
+        if (!(timeout > 0) || silentFor < timeout) {
+            return false;
+        }
+
+        // Only emit when someone listens: an unhandled 'error' event would throw inside the timer
+        if (this.listenerCount('error') > 0) {
+            this.emit('error', new Error(`No data received from the WebSocket for ${silentFor} ms. Closing the connection.`));
+        }
+
+        this.terminate();
+        return true;
+    }
+
+    /**
      * Static Keep-Alive ping
      */
     protected sendHeartbeat() {
+
+        if (this.terminateIfInactive()) {
+            return;
+        }
 
         // Create the heartbeat
         const hb = HeartBeatMessage.encode(
@@ -175,6 +207,7 @@ export class WebcastWebSocketClient extends (WebSocket as WebcastTypedWebSocket)
      */
     public switchRooms(roomId: string): void {
         this.seqId = 1;
+        this.lastMessageAt = Date.now();
 
         // nextLong(1, Long.MAX_VALUE) to prevent cross-room bleeding (client generates, server echoes back)
         // via Android APK

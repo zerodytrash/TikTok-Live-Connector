@@ -51,9 +51,8 @@ export interface AbstractWebcastCookieJar extends PromiseCookieJar {
 }
 
 /**
- * Narrow type to only allow Record-based params
+ * Narrow type to only allow Record-based params. The client always uses its own cookie jar, so none is accepted here.
  */
 export type WebcastGotHttpConfig = Omit<BaseGotHttpConfig, 'searchParams' | 'cookieJar'> & {
-    searchParams?: Record<string, string>,
-    cookieJar: AbstractWebcastCookieJar
+    searchParams?: Record<string, string>
 };

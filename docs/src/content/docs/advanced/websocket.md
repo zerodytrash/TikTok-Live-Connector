@@ -37,6 +37,8 @@ The high-level client supplies the full cookie jar when `authenticateWs` is enab
 
 The default heartbeat interval is 10,000 ms. The timer begins when switching into a room and is cleared on close. Sequence IDs advance with heartbeats.
 
+The server answers each heartbeat, so a healthy socket receives a frame at least once per interval. If no frame at all arrives for `DEFAULT_WS_INACTIVITY_TIMEOUT` (35,000 ms by default), the client treats the connection as dead: it emits an error and terminates the socket, which produces the normal `disconnected` event with close code 1006. The check runs on the heartbeat timer, so detection can take up to one extra interval. Set the value to `0` through `wsConfigOverrides` to turn it off.
+
 When a decoded batch requests an acknowledgement, the client sends one using the container's `logId` and batch `internalExt`. Missing `internalExt` skips the acknowledgement and can produce a warning. `DISABLE_ACK_LOG_WARNING` suppresses that warning; it does not repair the missing data.
 
 See [protocol decoding](/advanced/protocol/) for frame structure and [control events](/events/control/) for high-level connection notifications.
