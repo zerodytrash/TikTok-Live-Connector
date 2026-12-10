@@ -580,7 +580,16 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
       const onUnexpectedResponse = (_, res) => {
         clearTimeout(connectTimeout);
+
+        if (this._wsClientInstance === wsClient) {
+          this._wsClientInstance = null;
+        }
+
         reject(new Error(`Error connecting to WebSocket with message: ${res.headers?.['handshake-msg'] || 'N/A'}`));
+
+        // ws leaves the request open when this event has a listener, so abort it here. That destroys the
+        // socket and fires 'error' then 'close', which the handlers above use to deregister everything.
+        wsClient.terminate();
       };
 
       // Note: Fires AFTER the 'error' event, so this is where we deregister events.
