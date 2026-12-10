@@ -8,8 +8,9 @@ export type RoomGiftsResponse = any;
 
 /**
  * Fetches the list of gifts available in a TikTok LIVE room directly from TikTok's webcast `gift/list/`
- * endpoint. The request must be signed for TikTok to return data. If `roomId` is not provided, the
- * `roomId` currently set on the `webClient` is used.
+ * endpoint. TikTok currently serves this list without a signature, so the unsigned request is tried
+ * first; signing it needs a paid sign-server plan. The signed request is used only when the unsigned one
+ * fails or returns no gifts. If `roomId` is not provided, the `roomId` currently set on the `webClient` is used.
  *
  * @param webClient The HTTP client instance to use for the request.
  * @param roomId    The ID of the room whose gift list to fetch. Optional if the webClient has a roomId context.
@@ -22,15 +23,22 @@ export const fetchRoomGiftsRoute = createRoute<RoomGiftsRouteParams, RoomGiftsRe
             throw new InvalidRequestError({ routeId }, 'Missing roomId. Please provide a roomId to the HTTP client.');
         }
 
-        const response = await webClient.getJsonObjectFromWebcastApi<RoomGiftsResponse>(
-            'gift/list/',
-            {
-                ...webClient.clientParams,
-                room_id: roomId
-            },
-            true // Request must now be signed from TikTok to work
-        );
+        const params = {
+            ...webClient.clientParams,
+            room_id: roomId
+        };
 
+        try {
+            const unsigned = await webClient.getJsonObjectFromWebcastApi<RoomGiftsResponse>('gift/list/', params, false);
+            const gifts = unsigned?.data?.gifts;
+            if (Array.isArray(gifts) && gifts.length > 0) {
+                return gifts;
+            }
+        } catch {
+            // Fall through to the signed request, which reports its own error if it fails too.
+        }
+
+        const response = await webClient.getJsonObjectFromWebcastApi<RoomGiftsResponse>('gift/list/', params, true);
         return response.data.gifts;
     }
 );

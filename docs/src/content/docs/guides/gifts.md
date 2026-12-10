@@ -48,7 +48,7 @@ const gifts = await connection.fetchAvailableGifts();
 console.log(gifts);
 ```
 
-`RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are signed; their failure can prevent a connection when extended metadata is enabled.
+`RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are sent unsigned first and signed only as a fallback; a failure of both can prevent a connection when extended metadata is enabled.
 
 ## Related events
 
