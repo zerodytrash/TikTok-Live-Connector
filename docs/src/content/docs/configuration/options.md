@@ -25,7 +25,7 @@ Construct a client with `new TikTokLiveConnection(uniqueId, options)`. The optio
 | --- | --- | --- |
 | `processInitialData` | `true` | Emits decoded messages from the initial signing response. Disable if you only want subsequent socket traffic. |
 | `fetchRoomInfoOnConnect` | `true` | Fetches room information before signing; a room status of `4` produces `UserOfflineError`. |
-| `enableExtendedGiftInfo` | `false` | Fetches a gift list during connection, stores it in `availableGifts`, and attaches matching `extendedGiftInfo` to gifts. A failed gift-list request can fail the connection. |
+| `enableExtendedGiftInfo` | `false` | Fetches a gift list during connection, stores it in `availableGifts`, and attaches matching `extendedGiftInfo` to gifts. The list is requested without a signature first, then signed as a fallback. If both fail, the connection continues without gift metadata and the failure is emitted as an `error` event. |
 
 ## Device and transport
 

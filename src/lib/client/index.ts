@@ -66,7 +66,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    * @param options.useMobile Use the mobile WebSocket flow. Requires `authenticateWs: true` and `session.cookie`; connecting with `useMobile` but without `authenticateWs` throws a `TypeError`. Defaults to false.
    * @param options.processInitialData Decode and emit the message batch returned in the initial sign response. Defaults to true.
    * @param options.fetchRoomInfoOnConnect Fetch room info during connect, throwing `UserOfflineError` if the streamer is not live. Defaults to true.
-   * @param options.enableExtendedGiftInfo Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field. Defaults to false.
+   * @param options.enableExtendedGiftInfo Fetch the room gift list during connect so `WebcastGiftMessage` events carry an `extendedGiftInfo` field. A failed fetch is reported through the `error` event and does not fail the connection. Defaults to false.
    * @param options.clientPresets Pre-built device, screen, and location presets. Defaults to `getRandomPresets()`, whose randomization is controlled by the `RANDOMIZE_TIKTOK_*` environment variables.
    * @param options.webClientOptions Extra `got` options applied to the HTTP client. Headers and search params are merged with the defaults, and `timeout` fields override the default request timeout (`TIKTOK_CLIENT_TIMEOUT`).
    * @param options.wsClientOptions Extra `ws` options applied to the WebSocket client.
@@ -273,8 +273,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       }
     }
 
+    // Gift metadata is optional enrichment, so a failed fetch must not fail the connection.
+    // fetchAvailableGifts() caches the list itself and reports a failure through the error event.
     if (this.options?.enableExtendedGiftInfo) {
-      this._availableGifts = await this.fetchAvailableGifts();
+      await this.fetchAvailableGifts().catch(() => undefined);
     }
 
     let bundledOptions: TikTokLiveConnectionBundledAuthOptions;
