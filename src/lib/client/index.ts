@@ -626,7 +626,14 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // Eagerly start piping presumptively to prevent race conditions & handle pre-connect info
     wsClient.on('protoMessageFetchResult', this.processProtoMessageFetchResult.bind(this));
     wsClient.on('imEnteredRoom', (data: DecodedWebcastPushFrame) => this.emit(ControlEvent.ENTER_ROOM, data));
-    wsClient.on('webSocketData', (data: Uint8Array) => this.emit(ControlEvent.WEBSOCKET_DATA, data));
+    wsClient.on('webSocketData', (data: Uint8Array) => {
+      // Emitted from the client's un-awaited message handler, so a throwing listener must be caught here
+      try {
+        this.emit(ControlEvent.WEBSOCKET_DATA, data);
+      } catch (ex) {
+        this.handleError(ex, 'Failed to process WebSocket data');
+      }
+    });
     wsClient.on('messageDecodingFailed', (err: any) => this.handleError(err, 'Websocket message decoding failed'));
 
     // Now wait for the promise
@@ -664,16 +671,17 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
         continue;
       }
 
-      // Emit the decoded data
-      this.emit(
-        ControlEvent.DECODED_DATA,
-        message.method,
-        message.decodedData,
-        message.payload
-      );
-
-      // Process & emit decoded data depending on the message type
+      // Emit the decoded data, then process & emit it depending on the message type. Both run listeners, and
+      // this method is called as an un-awaited event handler, so an error thrown by a listener must be caught
+      // here or it becomes an unhandled rejection.
       try {
+        this.emit(
+          ControlEvent.DECODED_DATA,
+          message.method,
+          message.decodedData,
+          message.payload
+        );
+
         await this.processDecodedData(message.decodedData);
       } catch (ex) {
         this.handleError(ex, 'Failed to process decoded data');
