@@ -84,6 +84,12 @@ export class ConnectTimeoutError extends ConnectError {
 
 }
 
+/**
+ * Thrown by `connect()` when `disconnect()` was called while the connection attempt was still in progress.
+ */
+export class ConnectCancelledError extends ConnectError {
+}
+
 export class InvalidSchemaNameError extends Error {
 }
 

@@ -34,7 +34,7 @@ Calling `connect()` during an existing attempt throws `AlreadyConnectingError`. 
 
 ## Disconnect and reconnect
 
-`disconnect()` requests a WebSocket close and waits for the socket to close. If necessary it terminates the socket after `WS_DISCONNECT_TIMEOUT_MS`, which defaults to 2,000 ms. Calling it when disconnected is safe.
+`disconnect()` requests a WebSocket close and waits for the socket to close. If necessary it terminates the socket after `WS_DISCONNECT_TIMEOUT_MS`, which defaults to 2,000 ms. Calling it when disconnected is safe. Calling it while `connect()` is still running cancels that attempt: the pending `connect()` rejects with `ConnectCancelledError`, and `disconnect()` resolves once the attempt has stopped. A request already in flight finishes first.
 
 The client does not automatically reconnect. If your application reconnects, use a delay and a single connection loop. Do not add duplicate listeners on each attempt. A creator ending a stream or a signing rate limit needs different handling from a short network interruption.
 
