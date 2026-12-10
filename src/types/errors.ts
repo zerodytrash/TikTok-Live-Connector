@@ -134,15 +134,17 @@ export class SignAPIError extends TikTokLiveError {
 
     public static formatSignServerMessage(message: string): string {
         message = message.trim();
-        const msgLen = message.length;
-        const headerText = 'SIGN SERVER MESSAGE';
-        const headerLen = Math.floor((msgLen - headerText.length) / 2);
-        const paddingLen = (msgLen - headerText.length) % 2;
+        const headerText = ' SIGN SERVER MESSAGE ';
 
-        const footer = '+' + '-'.repeat(msgLen + 2) + '+';
-        const header = '+' + '-'.repeat(headerLen) + ' ' + headerText + ' ' + '-'.repeat(headerLen + paddingLen) + '+';
-        const prefix = '|' + ' '.repeat(header.length - 2) + '|';
-        const body = '| ' + message + ' |';
+        // The box is as wide as the message, but never narrower than its own header
+        const innerWidth = Math.max(message.length + 2, headerText.length);
+        const dashes = innerWidth - headerText.length;
+        const leftDashes = Math.floor(dashes / 2);
+
+        const footer = '+' + '-'.repeat(innerWidth) + '+';
+        const header = '+' + '-'.repeat(leftDashes) + headerText + '-'.repeat(dashes - leftDashes) + '+';
+        const prefix = '|' + ' '.repeat(innerWidth) + '|';
+        const body = '| ' + message.padEnd(innerWidth - 2) + ' |';
 
         return `\n\t${prefix}\n\t${header}\n\t${body}\n\t${footer}\n`;
     }
@@ -196,8 +198,16 @@ export class SignatureMissingTokensError extends SignAPIError {
 }
 
 export class PremiumFeatureError extends SignAPIError {
-    constructor(apiMessage: string, ...args: string[]) {
-        args.push(SignAPIError.formatSignServerMessage(apiMessage));
+
+    /**
+     * @param apiMessage Message from the sign server, shown in a box after the other text. The server does not
+     *                   always send one, and `SIGN_SERVER_MESSAGE_DISABLED` suppresses it, so it may be absent.
+     * @param args Further text for the error message
+     */
+    constructor(apiMessage: string | null | undefined, ...args: string[]) {
+        if (typeof apiMessage === 'string' && apiMessage.trim()) {
+            args.push(SignAPIError.formatSignServerMessage(apiMessage));
+        }
         super(ErrorReason.PREMIUM_FEATURE, undefined, undefined, ...args);
     }
 }
