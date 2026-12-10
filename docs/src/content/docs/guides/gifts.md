@@ -49,7 +49,7 @@ console.log(gifts.length === connection.availableGifts?.length); // true
 
 Once the list is cached, gift events carry `extendedGiftInfo` even when `enableExtendedGiftInfo` is off. Passing a `roomId` for a different room replaces the cached list.
 
-`RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are signed; their failure can prevent a connection when extended metadata is enabled.
+`RoomGiftInfo` and `RoomGiftsResponse` are currently loose types. Check returned data before using it. Gift-list requests are sent unsigned first and signed only as a fallback; the signed request needs a sign-server plan that covers this endpoint. If both fail during `connect()`, the connection continues, `availableGifts` stays `null`, and the failure is emitted as an `error` event. A direct `fetchAvailableGifts()` call still rejects.
 
 ## Related events
 

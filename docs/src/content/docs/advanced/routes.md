@@ -10,7 +10,7 @@ Each route is an async function accepting one argument object. Base routes need 
 | `RouteConfig` member | Exported function | Inputs beyond the clients | Result |
 | --- | --- | --- | --- |
 | `fetchRoomInfo` | `fetchRoomInfoRoute` | Optional `roomId` | TikTok room-info response. |
-| `fetchRoomGifts` | `fetchRoomGiftsRoute` | Optional `roomId` | The `data.gifts` array from a signed gift-list request. |
+| `fetchRoomGifts` | `fetchRoomGiftsRoute` | Optional `roomId` | The `data.gifts` array from the gift-list request, unsigned first and signed as a fallback. |
 | `fetchRoomInfoFromApiLive` | `fetchRoomInfoFromApiLiveRoute` | `uniqueId` | TikTok API-live user/room response. |
 | `fetchRoomInfoFromHtml` | `fetchRoomInfoFromHtmlRoute` | `uniqueId` | Parsed `SIGI_STATE`, including `user` and `liveRoom` when available. |
 | `fetchRoomGiftsFromProvider` | `fetchRoomGiftsFromEulerRoute` | Optional `roomId`, `webcastLanguage`, `options` | Provider gift response envelope. |
