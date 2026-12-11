@@ -76,6 +76,10 @@ export type TikTokLiveConnectionProviderOptions = {
 
 
 export type TikTokLiveConnectionOptions = TikTokLiveConnectionProviderOptions & {
+    /** Existing provider flow (default), local only, or local with one provider fallback. */
+    signingMode?: 'default' | 'local' | 'local-fallback';
+    /** SDK cache directory for local signing. Defaults to .cache/tiktok-live-signer. */
+    localSigningCacheDirectory?: string;
     /** Emit messages from the initial signing response. Defaults to true. */
     processInitialData: boolean;
     /** Fetch and cache room information before opening the socket. Defaults to true. */
@@ -104,7 +108,7 @@ export type TikTokLiveConstructorConnectionOptions =
 
 export type TikTokLiveConnectionMutableOptions = Pick<
     TikTokLiveConnectionOptions,
-    'processInitialData' | 'fetchRoomInfoOnConnect' | 'enableExtendedGiftInfo' | 'authenticateWs' | 'useMobile'
+    'processInitialData' | 'fetchRoomInfoOnConnect' | 'enableExtendedGiftInfo' | 'authenticateWs' | 'useMobile' | 'signingMode' | 'localSigningCacheDirectory'
 >;
 
 export type RoomInfo = Record<string, any> & { data: { status: number } }

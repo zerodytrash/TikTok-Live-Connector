@@ -39,6 +39,9 @@ import { GetWebConfigParams, WebSocketDynamicParams } from '@/types/web';
 import { RoomGiftsResponse } from '@/lib/web/routes/base/fetch-room-gifts';
 import { getWebSocketConfigDefaults } from '@/lib/ws';
 import { SignConfig } from '@/lib/web/routes/euler/config';
+import path from 'node:path';
+import type { ClientOptions } from 'ws';
+import { prepareNodeLocalConnection, isRateLimited, fetchLocalRoomId, fetchLocalIsLive } from '@/lib/web/lib/local-signer';
 
 export { HandleError } from './utilities';
 
@@ -59,12 +62,17 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   // The in-flight connection attempt, and whether disconnect() asked for it to be cancelled
   protected _connectAttempt: Promise<void> | null = null;
   protected _connectCancelled: boolean = false;
+  private _localSigningAbort?: AbortController;
+  private readonly _localWsOptions?: ClientOptions;
+  private readonly _localWsConfig: ReturnType<typeof getWebSocketConfigDefaults>;
 
   /**
    * Create a new TikTokLiveConnection instance.
    *
    * @param uniqueId TikTok username (with or without leading `@`, or a full `https://www.tiktok.com/@user/live` URL).
    * @param options Optional connection options.
+   * @param options.signingMode Existing provider flow (`default`), local-only (`local`), or local with one provider fallback (`local-fallback`). Local modes require Node 22.11+ and anonymous web WebSockets.
+   * @param options.localSigningCacheDirectory Local SDK cache, default `.cache/tiktok-live-signer` relative to the working directory.
    * @param options.apiKey Optional Euler Stream API key: one key for both SDK clients, or `{ tiktok, tiktokLive }` when each client has its own. Written to the global `SignConfig.apiKey` before the HTTP client is created. Does not rebuild already cached provider clients; an explicit `apiClients` uses its own configuration.
    * @param options.apiClients Optional pre-built Euler Stream API clients (`tiktok`, `tiktokLive`). Take precedence over `apiKey`.
    * @param options.session Authenticated session bundle. `session.cookie` seeds the cookie jar; `session.oAuthToken` is stored for provider routes that support it. Authenticated WebSocket types require cookies.
@@ -88,13 +96,17 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     // Clean the Unique ID
     this.uniqueId = validateAndNormalizeUniqueId(uniqueId);
 
+    this.validateSigningOptions(options);
+
     // Extract mutable options
     this.options = {
       processInitialData: options.processInitialData ?? true,
       fetchRoomInfoOnConnect: options.fetchRoomInfoOnConnect ?? true,
       enableExtendedGiftInfo: options.enableExtendedGiftInfo ?? false,
       authenticateWs: options.authenticateWs,
-      useMobile: options.useMobile
+      useMobile: options.useMobile,
+      ...(options.signingMode !== undefined ? { signingMode: options.signingMode } : {}),
+      ...(options.localSigningCacheDirectory !== undefined ? { localSigningCacheDirectory: options.localSigningCacheDirectory } : {})
     };
 
     // Set the API key globally if provided. `signApiKey` is the deprecated name of `apiKey`.
@@ -129,6 +141,8 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
     // Generate websocket config
     const webcastWebSocketConfig = { ...getWebSocketConfigDefaults(this._devicePresets), ...options.wsConfigOverrides };
+    this._localWsConfig = webcastWebSocketConfig;
+    this._localWsOptions = options.wsClientOptions;
 
     // Create the client provider, immutable
     this._wsClientProvider = createWebSocketProvider(
@@ -282,6 +296,70 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    * @protected
    */
   protected async _connect(roomId?: string): Promise<void> {
+    this.validateSigningOptions(this.options);
+    if (!this.options.signingMode || this.options.signingMode === 'default') {
+      return this._connectWithProvider(roomId);
+    }
+
+    const controller = this._localSigningAbort = new AbortController();
+    try {
+      // Discovery errors must not turn into provider signing attempts.
+      roomId ||= this.roomId || await this.fetchRoomId();
+      this.throwIfConnectCancelled();
+      this.webClient.roomId = roomId;
+      try {
+        await this._connectLocal(roomId, controller.signal);
+        this.throwIfConnectCancelled();
+      } catch (error) {
+        this.throwIfConnectCancelled();
+        if (controller.signal.aborted || error instanceof UserOfflineError || isRateLimited(error)
+          || this.options.signingMode !== 'local-fallback') throw error;
+        await this._connectWithProvider(roomId);
+        this.throwIfConnectCancelled();
+      }
+    } finally {
+      if (this._localSigningAbort === controller) this._localSigningAbort = undefined;
+    }
+  }
+
+  private validateSigningOptions(options: TikTokLiveConnectionMutableOptions | TikTokLiveConstructorConnectionOptions): void {
+    const mode = options.signingMode ?? 'default';
+    if (!['default', 'local', 'local-fallback'].includes(mode)) throw new TypeError('Invalid signingMode.');
+    if (mode === 'default') return;
+    const [major, minor] = process.versions.node.split('.').map(Number);
+    if (major < 22 || (major === 22 && minor < 11)) throw new TypeError('Local signing requires Node.js 22.11 or newer.');
+    if (options.useMobile) throw new TypeError('Local signing only supports web WebSockets.');
+    if (options.authenticateWs) throw new TypeError('Local signing uses an anonymous guest identity; authenticateWs is unsupported.');
+  }
+
+  protected async _connectLocal(roomId: string, signal: AbortSignal): Promise<void> {
+    if (this.options.fetchRoomInfoOnConnect) {
+      this._roomInfo = await this.fetchRoomInfo(roomId);
+      if (this._roomInfo?.data?.status === 4) throw new UserOfflineError("The requested user isn't online :(");
+    }
+    signal.throwIfAborted();
+    const prepared = await prepareNodeLocalConnection(roomId, {
+      signal,
+      cacheDirectory: path.resolve(this.options.localSigningCacheDirectory ?? '.cache/tiktok-live-signer'),
+    });
+    signal.throwIfAborted();
+    // A provider scoped to this attempt preserves the exact signed query and identity.
+    // The original provider stays available for fallback and future connections.
+    const provider = () => new WebcastWebSocketClient({
+      ...this._localWsConfig,
+      roomId,
+      baseUrl: prepared.baseUrl,
+      DEFAULT_WS_CLIENT_PARAMS: {} as typeof this._localWsConfig.DEFAULT_WS_CLIENT_PARAMS,
+      DEFAULT_WS_CLIENT_PARAMS_APPEND_PARAMETER: prepared.query,
+      DEFAULT_WS_CLIENT_HEADERS: { 'User-Agent': prepared.userAgent },
+      TIKTOK_HOST_WS: new URL(prepared.baseUrl).hostname,
+      wsParams: {} as WebSocketParams,
+      wsHeaders: { Cookie: prepared.cookie, 'User-Agent': prepared.userAgent, Origin: 'https://www.tiktok.com' },
+    }, this._localWsOptions);
+    await this.setupWebsocket(prepared.baseUrl, {} as WebSocketParams, roomId, provider);
+  }
+
+  protected async _connectWithProvider(roomId?: string): Promise<void> {
     roomId ||= this.roomId || await this.fetchRoomId();
     this.throwIfConnectCancelled();
     this.webClient.roomId = roomId;
@@ -410,6 +488,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
     if (this.isConnecting) {
       this._connectCancelled = true;
+      this._localSigningAbort?.abort();
 
       // Abort a WebSocket handshake that is still in flight
       this._wsClientInstance?.terminate();
@@ -444,6 +523,9 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    */
   @HandleError('Failed to retrieve Room ID from all sources.')
   public async fetchRoomId(uniqueId: string = this.uniqueId): Promise<string> {
+    if (this.options.signingMode && this.options.signingMode !== 'default') {
+      return this._webClient.roomId = await fetchLocalRoomId(this.webClient, uniqueId);
+    }
     this._webClient.roomId = await RouteConfig.fetchRoomIdComposite(
       {
         uniqueId,
@@ -459,6 +541,9 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
    */
   @HandleError('Failed to retrieve live status from all sources.')
   public async fetchIsLive(uniqueId: string = this.uniqueId): Promise<boolean> {
+    if (this.options.signingMode && this.options.signingMode !== 'default') {
+      return fetchLocalIsLive(this.webClient, uniqueId);
+    }
     return RouteConfig.fetchIsLiveComposite(
       {
         uniqueId: uniqueId,
@@ -536,9 +621,11 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
   protected async setupWebsocket(
     wsUrl: string,
     wsParams: WebSocketParams,
-    roomId: string
+    roomId: string,
+    provider = this._wsClientProvider
   ): Promise<void> {
 
+    const localAttempt = provider !== this._wsClientProvider;
 
     const cookie = this.options.authenticateWs ?
       await this.webClient.cookieJar.getCookieString() :
@@ -547,7 +634,7 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
     this.throwIfConnectCancelled();
 
     // Create the WebSocket
-    const wsClient = this._wsClientInstance = this._wsClientProvider(
+    const wsClient = this._wsClientInstance = provider(
       {
         roomId: roomId,
         baseUrl: wsUrl,
@@ -587,7 +674,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
           this._wsClientInstance = null;
         }
 
-        reject(new Error(`Error connecting to WebSocket with message: ${res.headers?.['handshake-msg'] || 'N/A'}`));
+        const error = new Error(`Error connecting to WebSocket with message: ${res.headers?.['handshake-msg'] || 'N/A'}`);
+        reject(localAttempt ? Object.assign(error, {
+          statusCode: res.statusCode, retryAfter: res.headers?.['retry-after'],
+        }) : error);
 
         // ws leaves the request open when this event has a listener, so abort it here. That destroys the
         // socket and fires 'error' then 'close', which the handlers above use to deregister everything.
@@ -598,6 +688,10 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       const onConnectClose = () => {
         clearTimeout(connectTimeout);
         wsClient.removeAllListeners();
+        if (localAttempt) {
+          if (this._wsClientInstance === wsClient) this._wsClientInstance = null;
+          reject(new Error('WebSocket closed before connecting.'));
+        }
       };
 
       const onConnectOpen = () => {
@@ -640,7 +734,20 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
 
     // Now wait for the promise
     // If the promise rejects, the below code won't be executed and the error will be handled in the catch block of the connect() method
-    await connectPromise;
+    try {
+      await connectPromise;
+    } catch (error) {
+      if (!localAttempt) throw error;
+      // Reap a failed handshake before a possible local-to-provider fallback.
+      if (wsClient.readyState !== wsClient.CLOSED) {
+        await new Promise<void>(resolve => {
+          wsClient.once('close', () => resolve());
+          wsClient.terminate();
+        });
+      }
+      if (this._wsClientInstance === wsClient) this._wsClientInstance = null;
+      throw error;
+    }
 
     // Handle onError when it occurs post-connect
     wsClient.on('error', (e) => {
