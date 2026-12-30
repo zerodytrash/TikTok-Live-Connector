@@ -10,3 +10,5 @@ minimumReleaseAgeExclude:
   - tiktok-live-proto@0.2.3
   - tiktok-live-proto@0.2.4
   - tiktok-live-proto@0.6.0
+  - tiktok-api-sdk@1.0.0
+  - tiktok-live-api-sdk@1.0.0
