@@ -32,7 +32,7 @@ export default defineConfig({
       description: 'Connect to TikTok LIVE with Node.js. Guides, events, and TypeScript API reference.',
       favicon: '/favicon.png',
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/zerodytrash/TikTok-Live-Connector' },
+        { icon: 'github', label: 'TikTok LIVE API for Node.js on GitHub', href: 'https://github.com/zerodytrash/TikTok-Live-Connector' },
         { icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/tiktok-live-connector' },
         { icon: 'discord', label: 'Discord', href: 'https://discord.gg/2c6kX6g3Pa' },
       ],
@@ -59,7 +59,7 @@ export default defineConfig({
           { label: 'Events', link: `${base}events/` },
           { label: 'API', link: `${base}api/` },
         ],
-        footerText: 'Unofficial project, not affiliated with TikTok or ByteDance Ltd. Signing by [Euler Stream](https://www.eulerstream.com/). Source on [GitHub](https://github.com/zerodytrash/TikTok-Live-Connector).',
+        footerText: 'Unofficial project, not affiliated with TikTok or ByteDance Ltd. Signing by [Euler Stream](https://www.eulerstream.com/). Source: [TikTok LIVE API for Node.js on GitHub](https://github.com/zerodytrash/TikTok-Live-Connector).',
       }), starlightTypeDoc({
         entryPoints: ['../src/index.ts'],
         tsconfig: '../tsconfig.json',

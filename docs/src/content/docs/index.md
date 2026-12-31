@@ -1,6 +1,9 @@
 ---
 title: Getting Started
 description: Install TikTok LIVE Connector and receive comments and gifts from a livestream with Node.js.
+head:
+  - tag: title
+    content: "TikTok LIVE API for Node.js: TikTok LIVE Connector Documentation"
 ---
 
 TikTok LIVE Connector receives comments, gifts, likes, follows, viewer counts, battles, and other events from a TikTok livestream. Connect with a creator's username using `TikTokLiveConnection`.

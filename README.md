@@ -32,7 +32,7 @@ Tracked events include [Chat Comments](https://ttlc.docs.isaackogan.com/events/c
 
 ### Do you prefer other programming languages?
 
-- **Python** rewrite: [TikTokLive](https://github.com/isaackogan/TikTokLive)
+- **Python** rewrite: TikTokLive, the [TikTok LIVE API for Python](https://github.com/isaackogan/TikTokLive)
   by [@isaackogan](https://github.com/isaackogan) and [@eulerstream](https://github.com/eulerstream/)
 - **Java** rewrite: [TikTokLiveJava](https://github.com/jwdeveloper/TikTokLiveJava)
   by [@jwdeveloper](https://github.com/jwdeveloper) and [@kohlerpop1](https://github.com/kohlerpop1)
