@@ -55,7 +55,7 @@ await connection.connect();
 
 **Payload:** `WebcastEnvelopeMessage`
 
-An envelope identified by its `ttlive_superfanbox` display key or `EnvelopeBusinessType.SUPER_FAN_BOX`. The same payload is also emitted as ENVELOPE.
+An envelope identified by its `ttlive_superfanbox` display key or `EnvelopeBusinessType.BUSINESS_TYPE_SUPER_FAN`. The same payload is also emitted as ENVELOPE.
 
 Schema fields include `envelopeInfo`, `display`, `publicAreaMsgCommon`.
 
@@ -88,3 +88,13 @@ Schema fields include `user`, `exhibitionType`, `subMonth`, `subscribeType`, `ol
 A subscription pin-event payload. It is separate from the general ROOM_PIN message.
 
 Schema fields include `actionType`, `card`, `operatorUserId`.
+
+## Fans event
+
+**Subscribe:** `WebcastEvent.FANS_EVENT` or `"fansEvent"`
+
+**Payload:** `WebcastFansEventMessage`
+
+A fan-club event for one viewer, such as a level change, selected by `eventType`. It is separate from the super-fan events above.
+
+Schema fields include `user`, `eventType`, `fansLevelInfo`, `fansLevelUpgradeInfo`, `data`.

@@ -25,6 +25,7 @@ import {
   TikTokLiveConnectionState,
   WebcastEvent,
   WebcastEventMap,
+  WebcastShopEventMap,
   WebcastTypedClient
 } from '@/types/events';
 import { ControlAction, EnvelopeBusinessType, ProtoMessageFetchResult } from 'tiktok-live-proto/v3';
@@ -752,12 +753,16 @@ export class TikTokLiveConnection extends (EventEmitter as WebcastTypedClient) {
       case 'WebcastEnvelopeMessage':
         if (
           data.common?.displayText?.key?.toLowerCase().includes('ttlive_superfanbox')
-          || (data.envelopeInfo?.businessType as number) === EnvelopeBusinessType.SUPER_FAN_BOX
+          || (data.envelopeInfo?.businessType as number) === EnvelopeBusinessType.BUSINESS_TYPE_SUPER_FAN
         ) {
           this.emit(WebcastEvent.SUPER_FAN_BOX, data);
         }
 
         return this.emit(WebcastEvent.ENVELOPE, data);
+      case 'WebcastOecLiveShoppingMessage':
+        this.emit(WebcastShopEventMap[data.actionType] ?? WebcastEvent.SHOP_RAW, data);
+
+        return this.emit(WebcastEvent.OEC_LIVE_SHOPPING, data);
       default:
 
         // Handle all other events

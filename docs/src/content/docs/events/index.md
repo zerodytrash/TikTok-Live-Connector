@@ -17,7 +17,7 @@ connection.on(WebcastEvent.CHAT, (event) => {
 await connection.connect();
 ```
 
-The tables cover all 68 `WebcastEvent` members in this checkout. See [control events](/events/control/) for all eight `ControlEvent` members and their argument lists. Types are inferred from `ClientEventMap`; the [API reference](/api/) and [protobuf reference](/schema/) provide their full definitions.
+The tables cover all 79 `WebcastEvent` members in this checkout. See [control events](/events/control/) for all eight `ControlEvent` members and their argument lists. Types are inferred from `ClientEventMap`; the [API reference](/api/) and [protobuf reference](/schema/) provide their full definitions.
 
 Messages are not flattened. IDs and 64-bit counts often use strings; nested messages can be absent. A defined subscription does not guarantee that TikTok emits it in every room. Fields described only by the schema should not be treated as a verified live workflow.
 
@@ -42,6 +42,7 @@ Messages are not flattened. IDs and 64-bit counts often use strings; nested mess
 | `WebcastEvent.GIFT_DYNAMIC_RESTRICTION` | `giftDynamicRestriction` | `WebcastGiftDynamicRestrictionMessage` | [Gifts and goals](/events/gifts-and-goals/#gift-dynamic-restriction) |
 | `WebcastEvent.GIFT_PANEL_UPDATE` | `giftPanelUpdate` | `WebcastGiftPanelUpdateMessage` | [Gifts and goals](/events/gifts-and-goals/#gift-panel-update) |
 | `WebcastEvent.GIFT_PROMPT` | `giftPrompt` | `WebcastGiftPromptMessage` | [Gifts and goals](/events/gifts-and-goals/#gift-prompt) |
+| `WebcastEvent.GIFT_REFRESH` | `giftRefresh` | `WebcastGiftRefreshMessage` | [Gifts and goals](/events/gifts-and-goals/#gift-refresh) |
 | `WebcastEvent.LINK_MIC_BATTLE` | `linkMicBattle` | `WebcastLinkMicBattle` | [Battles and cohosting](/events/battles-and-cohosting/#link-mic-battle) |
 | `WebcastEvent.LINK_MIC_ARMIES` | `linkMicArmies` | `WebcastLinkMicArmies` | [Battles and cohosting](/events/battles-and-cohosting/#link-mic-armies) |
 | `WebcastEvent.LINK_MIC_BATTLE_ITEM_CARD` | `linkMicBattleItemCard` | `WebcastLinkMicBattleItemCard` | [Battles and cohosting](/events/battles-and-cohosting/#link-mic-battle-item-card) |
@@ -59,6 +60,7 @@ Messages are not flattened. IDs and 64-bit counts often use strings; nested mess
 | `WebcastEvent.SUPER_FAN_BOX` | `superFanBox` | `WebcastEnvelopeMessage` | [Subscriptions and super fans](/events/subscriptions-and-fans/#super-fan-box) |
 | `WebcastEvent.SUB_NOTIFY` | `subNotify` | `WebcastSubNotifyMessage` | [Subscriptions and super fans](/events/subscriptions-and-fans/#sub-notify) |
 | `WebcastEvent.SUB_PIN_EVENT` | `subPinEvent` | `WebcastSubPinEventMessage` | [Subscriptions and super fans](/events/subscriptions-and-fans/#sub-pin-event) |
+| `WebcastEvent.FANS_EVENT` | `fansEvent` | `WebcastFansEventMessage` | [Subscriptions and super fans](/events/subscriptions-and-fans/#fans-event) |
 | `WebcastEvent.LIVE_INTRO` | `liveIntro` | `WebcastLiveIntroMessage` | [Room messages and display](/events/room-and-display/#live-intro) |
 | `WebcastEvent.BARRAGE` | `barrage` | `WebcastBarrageMessage` | [Room messages and display](/events/room-and-display/#barrage) |
 | `WebcastEvent.SYSTEM` | `system` | `WebcastSystemMessage` | [Room messages and display](/events/room-and-display/#system) |
@@ -69,6 +71,7 @@ Messages are not flattened. IDs and 64-bit counts often use strings; nested mess
 | `WebcastEvent.ROOM_PIN` | `roomPin` | `WebcastRoomPinMessage` | [Room messages and display](/events/room-and-display/#room-pin) |
 | `WebcastEvent.BOTTOM_MESSAGE` | `bottomMessage` | `WebcastBottomMessage` | [Room messages and display](/events/room-and-display/#bottom-message) |
 | `WebcastEvent.CAPSULE` | `capsule` | `WebcastCapsuleMessage` | [Room messages and display](/events/room-and-display/#capsule) |
+| `WebcastEvent.LIVE_CAPSULE` | `liveCapsule` | `WebcastLiveCapsuleMessage` | [Room messages and display](/events/room-and-display/#live-capsule) |
 | `WebcastEvent.GUIDE` | `guide` | `WebcastGuideMessage` | [Room messages and display](/events/room-and-display/#guide) |
 | `WebcastEvent.MARQUEE_ANNOUNCEMENT` | `marqueeAnnouncement` | `WebcastMarqueeAnnouncementMessage` | [Room messages and display](/events/room-and-display/#marquee-announcement) |
 | `WebcastEvent.NOTICE` | `notice` | `WebcastNoticeMessage` | [Room messages and display](/events/room-and-display/#notice) |
@@ -87,6 +90,14 @@ Messages are not flattened. IDs and 64-bit counts often use strings; nested mess
 | `WebcastEvent.ACCESS_RECALL` | `accessRecall` | `WebcastAccessRecallMessage` | [Moderation and access](/events/moderation-and-access/#access-recall) |
 | `WebcastEvent.PERCEPTION` | `perception` | `WebcastPerceptionMessage` | [Moderation and access](/events/moderation-and-access/#perception) |
 | `WebcastEvent.OEC_LIVE_SHOPPING` | `oecLiveShopping` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#oec-live-shopping) |
+| `WebcastEvent.SHOP_PRODUCT` | `shopProduct` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-product) |
+| `WebcastEvent.SHOP_PRODUCT_REMOVE` | `shopProductRemove` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-product-remove) |
+| `WebcastEvent.SHOP_PRODUCT_LIST` | `shopProductList` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-product-list) |
+| `WebcastEvent.SHOP_INVENTORY` | `shopInventory` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-inventory) |
+| `WebcastEvent.SHOP_PRODUCT_IMAGE` | `shopProductImage` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-product-image) |
+| `WebcastEvent.SHOP_RAW` | `shopRaw` | `WebcastOecLiveShoppingMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-raw) |
+| `WebcastEvent.SHOP_BILLBOARD` | `shopBillboard` | `WebcastOecLiveBillboardMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#shop-billboard) |
+| `WebcastEvent.OEC_LIVE_MANAGER` | `oecLiveManager` | `WebcastOecLiveManagerMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#oec-live-manager) |
 | `WebcastEvent.LIVE_GAME_INTRO` | `liveGameIntro` | `WebcastLiveGameIntroMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#live-game-intro) |
 | `WebcastEvent.PARTNERSHIP_DROPS_UPDATE` | `partnershipDropsUpdate` | `WebcastPartnershipDropsUpdateMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#partnership-drops-update) |
 | `WebcastEvent.PARTNERSHIP_GAME_OFFLINE` | `partnershipGameOffline` | `WebcastPartnershipGameOfflineMessage` | [Games, commerce, and partnerships](/events/games-and-commerce/#partnership-game-offline) |
@@ -98,6 +109,6 @@ Messages are not flattened. IDs and 64-bit counts often use strings; nested mess
 
 Register listeners before connecting to receive initial data. Disable `processInitialData` if your application should skip the signing response's historical batch.
 
-The modern dispatcher sends each recognized social follow/share to its derived event instead of SOCIAL. Super-fan barrage/envelope messages additionally emit their original BARRAGE/ENVELOPE event; do not double-count them if listening to both.
+The modern dispatcher sends each recognized social follow/share to its derived event instead of SOCIAL. Super-fan barrage/envelope messages additionally emit their original BARRAGE/ENVELOPE event; do not double-count them if listening to both. Live-shopping messages likewise emit one `shop*` event and then OEC_LIVE_SHOPPING.
 
 Asynchronous listeners need their own rejection handling. The client does not await your listener's returned promise. [Decode filters](/advanced/protocol/) affect all connections and also suppress events derived from filtered messages.

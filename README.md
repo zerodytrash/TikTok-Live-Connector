@@ -403,6 +403,17 @@ See the [message event reference](https://ttlc.docs.isaackogan.com/events/) for 
 - [`WebcastEvent.SUB_PIN_EVENT`](https://ttlc.docs.isaackogan.com/events/subscriptions-and-fans/#sub-pin-event) or `"subPinEvent"`
 - [`WebcastEvent.TOAST`](https://ttlc.docs.isaackogan.com/events/room-and-display/#toast) or `"toast"`
 - [`WebcastEvent.VIEWER_PICKS_UPDATE`](https://ttlc.docs.isaackogan.com/events/room-and-display/#viewer-picks-update) or `"viewerPicksUpdate"`
+- [`WebcastEvent.FANS_EVENT`](https://ttlc.docs.isaackogan.com/events/subscriptions-and-fans/#fans-event) or `"fansEvent"`
+- [`WebcastEvent.GIFT_REFRESH`](https://ttlc.docs.isaackogan.com/events/gifts-and-goals/#gift-refresh) or `"giftRefresh"`
+- [`WebcastEvent.LIVE_CAPSULE`](https://ttlc.docs.isaackogan.com/events/room-and-display/#live-capsule) or `"liveCapsule"`
+- [`WebcastEvent.OEC_LIVE_MANAGER`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#oec-live-manager) or `"oecLiveManager"`
+- [`WebcastEvent.SHOP_BILLBOARD`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-billboard) or `"shopBillboard"`
+- [`WebcastEvent.SHOP_PRODUCT`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-product) or `"shopProduct"`
+- [`WebcastEvent.SHOP_PRODUCT_REMOVE`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-product-remove) or `"shopProductRemove"`
+- [`WebcastEvent.SHOP_PRODUCT_LIST`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-product-list) or `"shopProductList"`
+- [`WebcastEvent.SHOP_INVENTORY`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-inventory) or `"shopInventory"`
+- [`WebcastEvent.SHOP_PRODUCT_IMAGE`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-product-image) or `"shopProductImage"`
+- [`WebcastEvent.SHOP_RAW`](https://ttlc.docs.isaackogan.com/events/games-and-commerce/#shop-raw) or `"shopRaw"`
 
 ## Examples
 

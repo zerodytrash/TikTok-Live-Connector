@@ -132,7 +132,7 @@ export type WebcastEventMessage = Omit<
     {
         [K in keyof WebcastMessage as HasCommon<WebcastMessage[K]> extends never ? never : K]: WebcastMessage[K];
     },
-    'VaultGloveCardInfo' | 'Top2CardInfo' | 'Top3CardInfo'
+    'VaultGloveCardInfo' | 'Top2CardInfo' | 'Top3CardInfo' | 'MusicCardInfo'
 >
 
 

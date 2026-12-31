@@ -1,5 +1,6 @@
 import {
     ControlAction,
+    OecLiveShoppingMessageActionType,
     WebcastAccessControlMessage,
     WebcastAccessRecallMessage,
     WebcastBarrageMessage,
@@ -11,12 +12,14 @@ import {
     WebcastControlMessage,
     WebcastEmoteChatMessage,
     WebcastEnvelopeMessage,
+    WebcastFansEventMessage,
     WebcastGameRankNotifyMessage,
     WebcastGiftBroadcastMessage,
     WebcastGiftDynamicRestrictionMessage,
     WebcastGiftMessage,
     WebcastGiftPanelUpdateMessage,
     WebcastGiftPromptMessage,
+    WebcastGiftRefreshMessage,
     WebcastGoalUpdateMessage,
     WebcastGuideMessage,
     WebcastHourlyRankRewardMessage,
@@ -33,12 +36,15 @@ import {
     WebcastLinkMicFanTicketMethod,
     WebcastLinkMicMethod,
     WebcastLinkStateMessage,
+    WebcastLiveCapsuleMessage,
     WebcastLiveGameIntroMessage,
     WebcastLiveIntroMessage,
     WebcastMarqueeAnnouncementMessage,
     WebcastMemberMessage,
     WebcastMsgDetectMessage,
     WebcastNoticeMessage,
+    WebcastOecLiveBillboardMessage,
+    WebcastOecLiveManagerMessage,
     WebcastOecLiveShoppingMessage,
     WebcastPartnershipDropsUpdateMessage,
     WebcastPartnershipGameOfflineMessage,
@@ -153,6 +159,21 @@ export enum WebcastEvent {
     SUB_PIN_EVENT = 'subPinEvent',
     TOAST = 'toast',
     VIEWER_PICKS_UPDATE = 'viewerPicksUpdate',
+
+    // Added with tiktok-live-proto 0.6.0
+    FANS_EVENT = 'fansEvent',
+    GIFT_REFRESH = 'giftRefresh',
+    LIVE_CAPSULE = 'liveCapsule',
+    OEC_LIVE_MANAGER = 'oecLiveManager',
+    SHOP_BILLBOARD = 'shopBillboard',
+
+    // Live shop events, split out of oecLiveShopping by its action type
+    SHOP_PRODUCT = 'shopProduct',
+    SHOP_PRODUCT_REMOVE = 'shopProductRemove',
+    SHOP_PRODUCT_LIST = 'shopProductList',
+    SHOP_INVENTORY = 'shopInventory',
+    SHOP_PRODUCT_IMAGE = 'shopProductImage',
+    SHOP_RAW = 'shopRaw',
 }
 
 
@@ -173,6 +194,12 @@ export type ClientEventMap = {
     [WebcastEvent.SUPER_FAN_BOX]: EventHandler<WebcastEnvelopeMessage>,
     [WebcastEvent.SHARE]: EventHandler<WebcastSocialMessage>,
     [WebcastEvent.STREAM_END]: (event: { action: ControlAction }) => void | Promise<void>,
+    [WebcastEvent.SHOP_PRODUCT]: EventHandler<WebcastOecLiveShoppingMessage>,
+    [WebcastEvent.SHOP_PRODUCT_REMOVE]: EventHandler<WebcastOecLiveShoppingMessage>,
+    [WebcastEvent.SHOP_PRODUCT_LIST]: EventHandler<WebcastOecLiveShoppingMessage>,
+    [WebcastEvent.SHOP_INVENTORY]: EventHandler<WebcastOecLiveShoppingMessage>,
+    [WebcastEvent.SHOP_PRODUCT_IMAGE]: EventHandler<WebcastOecLiveShoppingMessage>,
+    [WebcastEvent.SHOP_RAW]: EventHandler<WebcastOecLiveShoppingMessage>,
 
     // Control Events
     [ControlEvent.CONNECTED]: EventHandler<TikTokLiveConnectionState>,
@@ -251,6 +278,13 @@ export type ClientEventMap = {
     [WebcastEvent.SUB_PIN_EVENT]: EventHandler<WebcastSubPinEventMessage>,
     [WebcastEvent.TOAST]: EventHandler<WebcastToastMessage>,
     [WebcastEvent.VIEWER_PICKS_UPDATE]: EventHandler<WebcastViewerPicksUpdateMessage>,
+
+    // Added with tiktok-live-proto 0.6.0
+    [WebcastEvent.FANS_EVENT]: EventHandler<WebcastFansEventMessage>,
+    [WebcastEvent.GIFT_REFRESH]: EventHandler<WebcastGiftRefreshMessage>,
+    [WebcastEvent.LIVE_CAPSULE]: EventHandler<WebcastLiveCapsuleMessage>,
+    [WebcastEvent.OEC_LIVE_MANAGER]: EventHandler<WebcastOecLiveManagerMessage>,
+    [WebcastEvent.SHOP_BILLBOARD]: EventHandler<WebcastOecLiveBillboardMessage>,
 };
 
 export const WebcastEventMap: Record<BasicWebcastEventMessage, keyof ClientEventMap> = {
@@ -319,7 +353,35 @@ export const WebcastEventMap: Record<BasicWebcastEventMessage, keyof ClientEvent
     'WebcastSubPinEventMessage': WebcastEvent.SUB_PIN_EVENT,
     'WebcastToastMessage': WebcastEvent.TOAST,
     'WebcastViewerPicksUpdateMessage': WebcastEvent.VIEWER_PICKS_UPDATE,
-    'WebcastLinkMicBattleItemCard': WebcastEvent.LINK_MIC_BATTLE_ITEM_CARD
+    'WebcastLinkMicBattleItemCard': WebcastEvent.LINK_MIC_BATTLE_ITEM_CARD,
+
+    // Added with tiktok-live-proto 0.6.0
+    'WebcastFansEventMessage': WebcastEvent.FANS_EVENT,
+    'WebcastGiftRefreshMessage': WebcastEvent.GIFT_REFRESH,
+    'WebcastLiveCapsuleMessage': WebcastEvent.LIVE_CAPSULE,
+    'WebcastOecLiveManagerMessage': WebcastEvent.OEC_LIVE_MANAGER,
+    'WebcastOecLiveBillboardMessage': WebcastEvent.SHOP_BILLBOARD
+};
+
+export type WebcastShopEvent =
+    | WebcastEvent.SHOP_PRODUCT
+    | WebcastEvent.SHOP_PRODUCT_REMOVE
+    | WebcastEvent.SHOP_PRODUCT_LIST
+    | WebcastEvent.SHOP_INVENTORY
+    | WebcastEvent.SHOP_PRODUCT_IMAGE
+    | WebcastEvent.SHOP_RAW;
+
+export const WebcastShopEventMap: Partial<Record<OecLiveShoppingMessageActionType, WebcastShopEvent>> = {
+    [OecLiveShoppingMessageActionType.SET_POP_PRODUCT]: WebcastEvent.SHOP_PRODUCT,
+    [OecLiveShoppingMessageActionType.PIN_PRODUCT_LIST]: WebcastEvent.SHOP_PRODUCT,
+    [OecLiveShoppingMessageActionType.CANCEL_PIN_PRODUCT]: WebcastEvent.SHOP_PRODUCT_REMOVE,
+    [OecLiveShoppingMessageActionType.CANCEL_PIN_PRODUCT_LIST]: WebcastEvent.SHOP_PRODUCT_REMOVE,
+    [OecLiveShoppingMessageActionType.LIVE_PRODUCT_NUMBER_CHANGE]: WebcastEvent.SHOP_PRODUCT_LIST,
+    [OecLiveShoppingMessageActionType.CHANGE_BAG_PRODUCT_ORDER]: WebcastEvent.SHOP_PRODUCT_LIST,
+    [OecLiveShoppingMessageActionType.REFRESH_LIVE_BAG]: WebcastEvent.SHOP_PRODUCT_LIST,
+    [OecLiveShoppingMessageActionType.REFRESH_LIVE_BAG_SPECIFIC_PRODUCTS]: WebcastEvent.SHOP_PRODUCT_LIST,
+    [OecLiveShoppingMessageActionType.BAG_PRODUCT_STOCK_CHANGE]: WebcastEvent.SHOP_INVENTORY,
+    [OecLiveShoppingMessageActionType.BAG_PRODUCT_META_INFO_CHANGE]: WebcastEvent.SHOP_PRODUCT_IMAGE
 };
 
 
