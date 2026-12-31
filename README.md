@@ -1,6 +1,6 @@
 # TikTok LIVE API for Node.JS (Unofficial)
 
-[TikTok LIVE API](https://www.eulerstream.com/) Client for Node.JS (Unofficial, Unaffiliated with ByteDance Ltd.)
+[TikTok LIVE API](https://www.eulerstream.com/?utm_source=zerodytrash_tiktok_live_connector&utm_medium=referral&utm_campaign=readme_text) Client for Node.JS (Unofficial, Unaffiliated with ByteDance Ltd.)
 
 Connect to any [TikTok LIVE](https://www.tiktok.com/live) stream and receive real-time chat messages,
 gifts, likes, follows, shares, viewer counts and battles using just a creator's username (`@uniqueId`).
@@ -24,7 +24,7 @@ Tracked events include [Chat Comments](https://ttlc.docs.isaackogan.com/events/c
 ![Forks](https://img.shields.io/github/forks/zerodytrash/tiktok-live-connector?style=flat&color=0274b5&alt=1)
 
 > [!NOTE]
-> This is <strong>not</strong> a production-ready API. It is a reverse engineering project. Use the [WebSocket API](https://www.eulerstream.com/websockets) for production.
+> This is <strong>not</strong> a production-ready API. It is a reverse engineering project. Use the [WebSocket API](https://www.eulerstream.com/products/tiktok-websocket-api?utm_source=zerodytrash_tiktok_live_connector&utm_medium=referral&utm_campaign=readme_text) for production.
 
 > [!TIP]
 > An example project is available
@@ -165,7 +165,7 @@ const tikTokLiveConnection = new TikTokLiveConnection(tiktokUsername, {
 
 ## Signing Configuration
 
-WebSocket URL signing is delegated to the [Euler Stream sign server](https://www.eulerstream.com) via the
+WebSocket URL signing is delegated to the [Euler Stream sign server](https://www.eulerstream.com?utm_source=zerodytrash_tiktok_live_connector&utm_medium=referral&utm_campaign=readme_text) via the
 [`tiktok-live-api-sdk`](https://www.npmjs.com/package/tiktok-live-api-sdk) and
 [`tiktok-api-sdk`](https://www.npmjs.com/package/tiktok-api-sdk) packages. Configuration is held on the
 mutable `SignConfig` singleton.
@@ -605,13 +605,13 @@ needed to *send* chat messages, which additionally requires a sign API key — s
 ### Is it free?
 
 Yes, the library is free and open source. Connecting requires a signed WebSocket token, provided by
-[Euler Stream](https://www.eulerstream.com/) with free community rate limits; an API key raises those limits.
+[Euler Stream](https://www.eulerstream.com/?utm_source=zerodytrash_tiktok_live_connector&utm_medium=referral&utm_campaign=readme_text) with free community rate limits; an API key raises those limits.
 
 ### Is it production-ready?
 
 The library is a reverse-engineering project and TikTok can change the Webcast protocol without notice. For
 workloads that need an uptime guarantee, use the managed
-[TikTok LIVE WebSocket API](https://www.eulerstream.com/websockets), which handles signing, scaling and protocol
+[TikTok LIVE WebSocket API](https://www.eulerstream.com/products/tiktok-websocket-api?utm_source=zerodytrash_tiktok_live_connector&utm_medium=referral&utm_campaign=readme_text), which handles signing, scaling and protocol
 drift for you.
 
 ### Is this available in other languages?
