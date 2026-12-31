@@ -180,6 +180,16 @@ A capsule/pill UI payload. Its schema defines the available data; detailed live 
 
 Schema fields include `icon`, `desc`, `buttonText`, `schema`, `type`, `scene`, `bizParams`, `subScene`.
 
+## Live capsule
+
+**Subscribe:** `WebcastEvent.LIVE_CAPSULE` or `"liveCapsule"`
+
+**Payload:** `WebcastLiveCapsuleMessage`
+
+A second capsule/pill UI payload, sent under its own message name with the same kind of content as CAPSULE. Listen to both if you track capsules.
+
+Schema fields include `icon`, `desc`, `buttonText`, `schema`, `type`, `scene`, `subScene`, `style`, `bizParams`.
+
 ## Guide
 
 **Subscribe:** `WebcastEvent.GUIDE` or `"guide"`

@@ -144,3 +144,13 @@ Schema fields include `roomId`, `timestamp`, `galleryData`, `goalData`, `roomBas
 A gift-related prompt. The schema includes prompt text and restriction-related fields; a prompt is not a completed gift.
 
 Schema fields include `title`, `body`, `blockNumDays`, `orderId`, `orderTimestamp`, `inUserGiftingAddictionExpr`, `popUpSchema`.
+
+## Gift refresh
+
+**Subscribe:** `WebcastEvent.GIFT_REFRESH` or `"giftRefresh"`
+
+**Payload:** `WebcastGiftRefreshMessage`
+
+A signal that the room's gift data should be fetched again. It names the scene and timing of the refresh and does not carry the gifts themselves.
+
+Schema fields include `schemaVersion`, `refreshScene`, `eventTsMs`, `sceneCtx`, `filters`, `timing`, `backoff`, `fetchScene`.
