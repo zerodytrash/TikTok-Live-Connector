@@ -15,11 +15,11 @@ importers:
         specifier: ^15.0.3
         version: 15.0.3
       tiktok-api-sdk:
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 1.0.0
+        version: 1.0.0
       tiktok-live-api-sdk:
-        specifier: 0.9.2
-        version: 0.9.2
+        specifier: 1.0.0
+        version: 1.0.0
       tiktok-live-proto:
         specifier: 0.6.0
         version: 0.6.0
@@ -2247,12 +2247,12 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
-  tiktok-api-sdk@0.2.1:
-    resolution: {integrity: sha512-fJml+yVMuxitZ2LfULhcFS3HT+EhoC00uK1C0ka9ErHWT3GW2UPnjYgdXmufckjTMbxVxDLs+EIiZArpIaUevw==}
+  tiktok-api-sdk@1.0.0:
+    resolution: {integrity: sha512-EiJ90tG0tb1wZsoVwBH1amH2wmYcKRGAV0K+afb4X/TQPOlaxECo7V1lNV7g2jF6/buB7xYJbQhMTgmvlmNMWA==}
     engines: {node: '>=18.0.0'}
 
-  tiktok-live-api-sdk@0.9.2:
-    resolution: {integrity: sha512-kareW/Yc+CiPqkP61ghBjoZCgUa802AhGJjruQKhqLsZNry5mmcvUKxocCGD1gjgY546rnyg4w4s0+Qc4RvqsA==}
+  tiktok-live-api-sdk@1.0.0:
+    resolution: {integrity: sha512-+QdSALsldiR8dmi05GHLCJxR0Lf/VDIC+TUSpuPNSryvhT32q0I4hd6UVKn/2iG2qM7ri488DOFG72/KoFKcOA==}
     engines: {node: '>=18.0.0'}
 
   tiktok-live-proto@0.6.0:
@@ -4801,14 +4801,14 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tiktok-api-sdk@0.2.1:
+  tiktok-api-sdk@1.0.0:
     dependencies:
       axios: 1.22.0
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  tiktok-live-api-sdk@0.9.2:
+  tiktok-live-api-sdk@1.0.0:
     dependencies:
       axios: 1.22.0
     transitivePeerDependencies:

@@ -255,7 +255,8 @@ The Euler Stream API clients are exposed as `connection.apiClients`, a bundle of
   [`tiktok-live-api-sdk`](https://www.npmjs.com/package/tiktok-live-api-sdk) package.
 - `apiClients.tiktok` wraps the general TikTok API published by the
   [`tiktok-api-sdk`](https://www.npmjs.com/package/tiktok-api-sdk) package: request signing, users, videos and
-  the other premium and analytics endpoints not bundled into `RouteConfig`.
+  the other premium and analytics endpoints not bundled into `RouteConfig`. Since `tiktok-api-sdk` 1.0.0 it no
+  longer carries the TikTok LIVE groups; reach those through `apiClients.tiktokLive`.
 
 ### Example 1: Fetching Rate Limits
 

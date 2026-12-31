@@ -96,8 +96,8 @@
     "homepage": "https://ttlc.docs.isaackogan.com",
     "dependencies": {
         "@bufbuild/protobuf": "^2.2.5",
-        "tiktok-api-sdk": "0.2.1",
-        "tiktok-live-api-sdk": "0.9.2",
+        "tiktok-api-sdk": "1.0.0",
+        "tiktok-live-api-sdk": "1.0.0",
         "tiktok-live-proto": "0.6.0",
         "got": "^15.0.3",
         "typed-emitter": "^2.1.0",
